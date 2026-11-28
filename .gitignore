@@ -1,0 +1,14 @@
+# local tools
+.venv/
+__pycache__/
+**/.pio/
+# Nextion sources: fonts generated from Arial and editor binaries are not redistributed;
+# HMI-SETUP.md describes how to build the TFT
+nextion/
+# ESPHome
+secrets.yaml
+.esphome/
+
+# ESPHome variant (local only, not published)
+esphome/
+tools/nspanel-garage.in.yaml

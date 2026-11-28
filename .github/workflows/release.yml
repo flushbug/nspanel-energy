@@ -1,0 +1,36 @@
+# Builds the standalone firmware for a version tag (e.g. v0.2.0) and attaches the images
+# to the GitHub release. Panels with automatic updates install the -ota.bin from there.
+# FW_VERSION in standalone/platformio.ini must match the tag (without the "v").
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('standalone/platformio.ini') }}
+      - name: Check version
+        run: |
+          v=$(grep -oP 'FW_VERSION=\\"\K[0-9.]+' standalone/platformio.ini)
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "FW_VERSION $v does not match tag ${GITHUB_REF_NAME}"; exit 1; }
+      - name: Build
+        run: |
+          pip install platformio==6.1.16
+          cd standalone && pio run -e nspanel
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: standalone/bin/*.bin
+          generate_release_notes: true

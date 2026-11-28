@@ -1,0 +1,98 @@
+# NSPanel Garage – Wallbox-Anzeige für evcc
+
+Firmware für das **Sonoff NSPanel EU** (480 × 320, Nextion-Display, zwei Tasten), die Daten
+direkt von [evcc](https://evcc.io) holt und den Lademodus dort umschaltet – **ohne Home Assistant**.
+Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und automatische Updates von GitHub.
+
+![Vorschau: lädt (Smart) und ohne Auto (Aus)](out/preview_states.png)
+
+- Oben PV-Leistung (gelb), darunter Ladeleistung (grün, grau wenn nicht geladen wird)
+- Ladebalken: Ladeleistung im Verhältnis zum einstellbaren Vollausschlag (Standard 22 kW)
+- Links Hausakku, rechts Auto-Akku mit Prozentwert; Farbe < 20 % rot, < 50 % gelb, sonst grün
+- Auto-Spalte nur, solange evcc einen Ladestand meldet; der Name des angesteckten Autos
+  (evcc `vehicleTitle`) steht unter den Phasen-Blitzen
+- Hausakku abschaltbar oder automatisch ausgeblendet, wenn evcc keinen meldet
+- Phasen-Blitze: gefüllt = aktive Phasen beim Laden
+- Modus-Feld: Aus (grau), Smart (blau), Sofort (rot)
+- **Tasten:** links = Modus eine Stufe zurück, rechts = eine Stufe vor, wirkt sofort.
+  Die Relais bleiben aus, keine Touch-Bedienung.
+- Der Inhalt nutzt nur die linken 440 px: Der Rahmen des NSPanel EU verdeckt rechts etwa 30–40 px.
+
+## Einrichtung
+
+1. **Firmware flashen** (einmalig, eine der Varianten):
+   - seriell: USB-TTL-Adapter (3,3 V) an TX/RX/GND des Panels, GPIO0 beim Einschalten auf GND,
+     dann `nspanel-garage-<version>-full.bin` aus den [Releases](https://github.com/flushbug/nspanel-energy/releases)
+     an Adresse **0x0** schreiben (z. B. mit dem [ESP Web Flasher](https://espressif.github.io/esptool-js/)
+     oder `esptool.py write_flash 0x0 …`).
+   - aus einer laufenden ESPHome-Firmware per OTA: `nspanel-garage-<version>-ota.bin`
+     (`esphome upload --device <IP> --file …-ota.bin`, mit dem OTA-Passwort der alten Firmware).
+2. **WLAN und evcc:** Ohne gespeichertes WLAN öffnet das Panel den Hotspot `NSPanelGarage-XXXX`
+   und zeigt die Adresse auf dem Display. Verbinden, Seite öffnen (geht meist von selbst auf),
+   WLAN, evcc-Adresse und Ladepunkt eintragen, speichern.
+3. **TFT:** auf der Webseite `http://nspanel-garage.local` unter *Display-TFT hochladen* die Datei
+   `nspanel-garage.tft` wählen (dauert 1–3 Minuten, das Display startet danach neu).
+   Selbst bauen: [HMI-SETUP.md](HMI-SETUP.md).
+
+Die **Weboberfläche** zeigt den Status und hat Einstellungen für WLAN, evcc (Adresse, Ladepunkt,
+Login oder API-Key), Helligkeit, Display-Timeout, Modi und Beschriftungen, Admin-Passwort,
+Firmware-Update und TFT-Upload.
+
+**In ein anderes WLAN:** Ist das gespeicherte WLAN nicht erreichbar, öffnet das Panel nach
+20 Sekunden selbst den Hotspot. Sonst auf der Webseite das neue WLAN eintragen.
+
+## Updates von GitHub
+
+Das Panel prüft etwa eine Minute nach dem Start und danach alle 12 Stunden die
+[Releases](https://github.com/flushbug/nspanel-energy/releases) und installiert eine neuere Version
+selbstständig. Während des Downloads steht im Modus-Feld „Update“, danach startet das Panel neu;
+die Einstellungen bleiben erhalten.
+
+- Abschalten: Webseite → *Anzeige* → „Neue Firmware von GitHub automatisch installieren“.
+- Von Hand: Webseite → *Updates* → *Jetzt prüfen* / *installieren*.
+- Die Verbindung zu GitHub wird per TLS gegen eingebettete Root-Zertifikate geprüft
+  (`standalone/src/github_ca.h`, erzeugt von `tools/gen_github_ca.py`).
+
+## Aufbau
+
+Das Nextion-TFT enthält **nur** zwei Hintergrundbilder und die Schriften – keine Komponenten.
+Die Firmware zeichnet alle Werte zur Laufzeit: `xstr` für Texte, `fill` für Balken und Akkus,
+`picq` für Wallbox-Symbol und Phasen-Blitze (Ausschnitt aus Bild 0 = aus oder Bild 1 = an).
+Positionen und Farben kommen aus einer Quelle:
+
+```
+tools/render.py ──► out/bg.png, out/bg_active.png   → ins TFT (Nextion Editor)
+                ├─► out/preview*.png                 → Vorschau mit Beispielwerten
+                ├─► standalone/src/layout.h          → Koordinaten und Farben für die Firmware
+                └─► HMI-SETUP.md                     → Anleitung Nextion Editor
+```
+
+`render.py` bricht ab, wenn sich Felder überlappen, ein Font höher als sein Feld ist oder ein
+Beispielwert nicht hineinpasst. `render_preview()` entspricht der Zeichenlogik in
+`standalone/src/nextion.cpp` – bei Änderungen beide anpassen.
+
+| Änderung | Nötig |
+|---|---|
+| Position, Farbe, Text, Logik | `render.py` / Firmware ändern, `python tools/render.py`, Firmware bauen |
+| Hintergrundbild oder Schrift | zusätzlich im Nextion Editor ersetzen, TFT neu erzeugen und hochladen |
+
+## Bauen
+
+```powershell
+cd standalone
+pio run -e nspanel
+```
+
+Nach jedem Build liegen in `standalone/bin/` das komplette Image (`-full.bin`, Adresse 0x0) und
+das Update-Image (`-ota.bin`). Update aus der Entwicklung: Webseite oder `pio run -e nspanel-ota -t upload`.
+
+`tools/render.py` braucht Python 3 mit Pillow (`pip install pillow`) und die Schriften aus
+`FONTS` in `render.py`.
+
+**Release veröffentlichen:** `FW_VERSION` in `standalone/platformio.ini` erhöhen, committen, Tag
+setzen (`git tag v0.2.1 && git push --tags`). Die GitHub Action baut die Firmware und hängt
+`-full.bin` und `-ota.bin` an das Release.
+
+## Lizenz
+
+GPL-3.0, siehe [LICENSE](LICENSE).
