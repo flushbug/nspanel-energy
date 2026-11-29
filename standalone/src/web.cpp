@@ -142,10 +142,40 @@ static void handleRoot() {
     h += "<section><h2>Updates</h2><table>";
     h += "<tr><td>Installiert</td><td>" FW_VERSION "</td></tr>";
     h += "<tr><td>Neueste auf GitHub</td><td>" + esc(u.latest.isEmpty() ? String("–") : u.latest) + "</td></tr>";
-    h += "<tr><td>Status</td><td>" + esc(u.status) + "</td></tr></table>";
+    h += "<tr><td>Status</td><td>" + esc(u.status) + "</td></tr>";
+    // display TFT: compare the checksum of the release TFT with the one on the display
+    String inst = tftInstalledSha();
+    bool tftOffer = false;
+    String tftState;
+    if (updaterTftBusy()) {
+      uint32_t total = tftTotal();
+      tftState = tftBusy() && total ? "wird übertragen: " + String(tftProgress() * 100 / total) + " %" : "wird geladen …";
+      h.replace("<title>", "<meta http-equiv='refresh' content='3'><title>");   // live progress
+    } else if (u.tftUrl.isEmpty()) {
+      tftState = u.checkedAt ? "kein TFT im Release" : "–";
+    } else if (inst.isEmpty()) {
+      tftState = "Stand unbekannt";
+      tftOffer = true;
+    } else if (u.tftSha.isEmpty()) {
+      tftState = "keine Prüfsumme im Release";
+      tftOffer = true;
+    } else if (inst == u.tftSha) {
+      tftState = "<span class='ok'>aktuell</span>";
+    } else {
+      tftState = "<b>neues TFT verfügbar</b>";
+      tftOffer = true;
+    }
+    h += "<tr><td>Display-TFT</td><td>" + tftState + "</td></tr>";
+    if (!u.tftStatus.isEmpty()) h += "<tr><td>TFT-Status</td><td>" + esc(u.tftStatus) + "</td></tr>";
+    h += "</table>";
     h += "<p><form method='post' action='/upd/check' style='display:inline'><button class='sec'>Jetzt prüfen</button></form> ";
-    if (u.available) h += "<form method='post' action='/upd/install' style='display:inline'><button>" + esc(u.latest) + " installieren</button></form>";
-    h += "</p><small>Quelle: github.com/" GITHUB_REPO_STR "/releases. Automatische Updates lassen sich oben unter <i>Anzeige</i> abschalten.</small></section>";
+    if (u.available) h += "<form method='post' action='/upd/install' style='display:inline'><button>" + esc(u.latest) + " installieren</button></form> ";
+    if (tftOffer && !u.available)
+      h += "<form method='post' action='/upd/tft' style='display:inline' onsubmit=\"return confirm('Das Display bleibt während der Übertragung 1–3 Minuten dunkel. Fortfahren?')\"><button>TFT von GitHub installieren</button></form>";
+    h += "</p>";
+    if (tftOffer && u.available) h += "<p><small>Neues Display-TFT verfügbar: erst die Firmware aktualisieren, danach hier das TFT installieren.</small></p>";
+    h += "<small>Quelle: github.com/" GITHUB_REPO_STR "/releases. Automatische Updates (nur Firmware) lassen sich oben unter <i>Anzeige</i> abschalten. "
+         "Das Display-TFT wird nie automatisch installiert.</small></section>";
   }
 
   // ---- TFT + firmware
@@ -302,6 +332,17 @@ void webBegin(bool setupMode) {
     if (!authorized()) return;
     updaterInstallNow();
     message("Update wird installiert", "Das Panel lädt die neue Firmware von GitHub und startet danach neu (etwa 1 Minute).", 60);
+  });
+  server.on("/upd/tft", HTTP_POST, [] {
+    if (!authorized()) return;
+    if (tftBusy() || updaterTftBusy()) {
+      message("Läuft bereits", "Es wird gerade schon ein TFT übertragen.", 3);
+      return;
+    }
+    updaterInstallTftNow();
+    message("Display-TFT wird installiert",
+            "Das Panel lädt das TFT von GitHub und überträgt es ans Display (1–3 Minuten, das Display ist so lange dunkel). "
+            "Fortschritt auf der Startseite.", 3);
   });
   server.on("/reboot", HTTP_POST, [] {
     if (!authorized()) return;

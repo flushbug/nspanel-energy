@@ -5,6 +5,9 @@
 // Runs in its own task so the TLS handshakes never block the buttons or the display.
 // With auto update on, the panel checks shortly after boot and then every 12 hours
 // and installs a newer release right away. TLS is verified against github_ca.h.
+// The display TFT of the release ("nspanel-garage.tft") is only installed on request
+// from the web page; its SHA-256 (asset "digest") tells whether it differs from the
+// TFT on the display (tftInstalledSha(), computed during every upload).
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
@@ -21,10 +24,12 @@ constexpr uint32_t FIRST_CHECK_MS = 60UL * 1000;
 constexpr uint32_t CHECK_EVERY_MS = 12UL * 60 * 60 * 1000;
 constexpr const char *ASSET_PREFIX = "nspanel-garage-";
 constexpr const char *ASSET_SUFFIX = "-ota.bin";
+constexpr const char *TFT_ASSET = "nspanel-garage.tft";
 
 static SemaphoreHandle_t lock;
 static UpdateInfo info;
 static volatile bool wantCheck = false, wantInstall = false, busy = false;
+static volatile bool wantTft = false, tftRunning = false;
 
 UpdateInfo updaterGet() {
   if (!lock) return info;
@@ -43,7 +48,16 @@ static void setStatus(const String &s) {
 
 void updaterCheckNow() { wantCheck = true; }
 void updaterInstallNow() { wantInstall = true; }
+void updaterInstallTftNow() { wantTft = true; }
 bool updaterBusy() { return busy; }
+bool updaterTftBusy() { return wantTft || tftRunning; }
+
+static void setTftStatus(const String &s) {
+  Serial.printf("[%lu] tft update: %s\n", millis(), s.c_str());
+  xSemaphoreTake(lock, portMAX_DELAY);
+  info.tftStatus = s;
+  xSemaphoreGive(lock);
+}
 
 // "v1.2.3" / "1.2.3" -> comparable number; missing parts count as 0
 static uint32_t versionNum(String v) {
@@ -83,6 +97,7 @@ static void check() {
   filter["tag_name"] = true;
   filter["assets"][0]["name"] = true;
   filter["assets"][0]["browser_download_url"] = true;
+  filter["assets"][0]["digest"] = true;   // "sha256:<hex>"
   JsonDocument doc;
   DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
   http.end();
@@ -91,15 +106,23 @@ static void check() {
     return;
   }
   String tag = doc["tag_name"] | "";
-  String url;
+  String url, tftUrl, tftSha;
   for (JsonObjectConst a : doc["assets"].as<JsonArrayConst>()) {
     String n = a["name"] | "";
     if (n.startsWith(ASSET_PREFIX) && n.endsWith(ASSET_SUFFIX)) url = a["browser_download_url"] | "";
+    if (n == TFT_ASSET) {
+      tftUrl = a["browser_download_url"] | "";
+      String d = a["digest"] | "";
+      if (d.startsWith("sha256:")) tftSha = d.substring(7);
+      tftSha.toLowerCase();
+    }
   }
   bool newer = !tag.isEmpty() && versionNum(tag) > versionNum(FW_VERSION);
   xSemaphoreTake(lock, portMAX_DELAY);
   info.latest = tag;
   info.url = url;
+  info.tftUrl = tftUrl;
+  info.tftSha = tftSha;
   info.available = newer && !url.isEmpty();
   info.checkedAt = millis();
   xSemaphoreGive(lock);
@@ -125,6 +148,67 @@ static void install() {
   else if (r == HTTP_UPDATE_NO_UPDATES) setStatus("server reported no update");
 }
 
+// Streams the release TFT from GitHub straight into the display (no flash buffer needed).
+// While it runs the main loop leaves the display alone (tftBusy()).
+static void installTft() {
+  UpdateInfo u = updaterGet();
+  if (u.tftUrl.isEmpty()) {
+    setTftStatus("the latest release has no " + String(TFT_ASSET) + " – check for updates first");
+    return;
+  }
+  setTftStatus("downloading " + String(TFT_ASSET) + " …");
+  WiFiClientSecure tls;
+  tls.setCACert(GITHUB_ROOT_CAS);
+  HTTPClient http;
+  http.setTimeout(15000);
+  http.useHTTP10(true);   // plain body with Content-Length, no chunked encoding
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);   // GitHub redirects to its asset host
+  if (!http.begin(tls, u.tftUrl)) {
+    setTftStatus("TFT install failed: invalid URL");
+    return;
+  }
+  http.setUserAgent("nspanel-garage/" FW_VERSION);
+  int code = http.GET();
+  int len = http.getSize();
+  if (code != 200 || len <= 0) {
+    setTftStatus("TFT install failed: " + (code == 200 ? String("unknown size")
+                  : code > 0 ? "HTTP " + String(code) : HTTPClient::errorToString(code)));
+    http.end();
+    return;
+  }
+  String err;
+  if (!tftBegin(len, err)) {
+    setTftStatus("TFT install failed: " + err);
+    http.end();
+    return;
+  }
+  setTftStatus("sending to the display …");
+  WiFiClient *stream = http.getStreamPtr();
+  static uint8_t buf[2048];
+  int got = 0;
+  uint32_t lastData = millis();
+  bool ok = true;
+  while (got < len) {
+    size_t avail = stream->available();
+    if (!avail) {
+      if (millis() - lastData > 20000) { err = "download stalled"; ok = false; break; }
+      delay(2);
+      continue;
+    }
+    int n = stream->readBytes(buf, min(avail, sizeof buf));
+    if (n <= 0) continue;
+    lastData = millis();
+    got += n;
+    if (!tftWrite(buf, n, err)) { ok = false; break; }
+  }
+  http.end();
+  if (ok) ok = tftEnd(err);
+  else tftAbort();
+  if (!ok) { setTftStatus("TFT install failed: " + err); return; }
+  if (!u.tftSha.isEmpty() && tftInstalledSha() != u.tftSha) setTftStatus("TFT installed, but the checksum differs from GitHub");
+  else setTftStatus("TFT installed");
+}
+
 static void task(void *) {
   uint32_t lastCheck = 0;
   bool first = true;
@@ -141,6 +225,12 @@ static void task(void *) {
     if (WiFi.status() == WL_CONNECTED && !tftBusy() && wantInstall) {
       wantInstall = false;
       install();
+    }
+    if (WiFi.status() == WL_CONNECTED && !tftBusy() && !busy && wantTft) {
+      tftRunning = true;
+      wantTft = false;
+      installTft();
+      tftRunning = false;
     }
     vTaskDelay(pdMS_TO_TICKS(500));
   }

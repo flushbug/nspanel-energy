@@ -51,6 +51,10 @@ die Einstellungen bleiben erhalten.
 
 - Abschalten: Webseite → *Anzeige* → „Neue Firmware von GitHub automatisch installieren“.
 - Von Hand: Webseite → *Updates* → *Jetzt prüfen* / *installieren*.
+- **Display-TFT:** Die Webseite zeigt unter *Updates*, ob das TFT im neuesten Release vom TFT auf
+  dem Display abweicht (Vergleich der SHA-256-Prüfsumme, die das Panel bei jedem TFT-Upload mitrechnet).
+  Installiert wird es nur auf Knopfdruck mit *TFT von GitHub installieren* – das Display ist dabei
+  1–3 Minuten dunkel. Bei einem vorher eingespielten TFT steht dort einmalig „Stand unbekannt“.
 - Die Verbindung zu GitHub wird per TLS gegen eingebettete Root-Zertifikate geprüft
   (`standalone/src/github_ca.h`, erzeugt von `tools/gen_github_ca.py`).
 

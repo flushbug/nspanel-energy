@@ -90,6 +90,8 @@ bool tftEnd(String &err);
 void tftAbort();
 bool tftBusy();
 uint32_t tftProgress();             // bytes sent
+uint32_t tftTotal();                // size of the running upload
+String tftInstalledSha();           // SHA-256 of the TFT last uploaded successfully, "" = unknown
 
 // ---------------------------------------------------------------- Buttons
 void buttonsBegin();
@@ -102,12 +104,17 @@ struct UpdateInfo {
   bool available = false;           // newer than FW_VERSION
   String status;                    // last result, for the web page
   uint32_t checkedAt = 0;
+  String tftUrl;                    // display TFT of the latest release, "" = none
+  String tftSha;                    // its SHA-256 from GitHub, "" = not provided
+  String tftStatus;                 // last result of a TFT install from GitHub
 };
 void updaterBegin();
 UpdateInfo updaterGet();
 void updaterCheckNow();
 void updaterInstallNow();
-bool updaterBusy();
+void updaterInstallTftNow();        // display TFT from the latest release, only on request
+bool updaterBusy();                 // firmware download running
+bool updaterTftBusy();              // TFT download/upload from GitHub running or queued
 
 // ---------------------------------------------------------------- Web UI + OTA
 void webBegin(bool setupMode);
