@@ -97,6 +97,11 @@ das Update-Image (`-ota.bin`). Update aus der Entwicklung: Webseite oder `pio ru
 setzen (`git tag v0.2.1 && git push --tags`). Die GitHub Action baut die Firmware und hängt
 `-full.bin`, `-ota.bin` und `tft/nspanel-garage.tft` an das Release.
 
+## Anwendertest
+
+Jedes Release wird im echten Betrieb getestet: [tests/TESTKONZEPT.md](tests/TESTKONZEPT.md)
+(Regressions-Suite, Release-Tests, Ablauf über die Issue-Vorlagen *Testlauf* und *Testfehler*).
+
 ## Lizenz
 
 Firmware und Werkzeuge: GPL-3.0, siehe [LICENSE](LICENSE).

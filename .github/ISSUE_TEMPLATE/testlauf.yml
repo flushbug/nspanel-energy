@@ -1,0 +1,84 @@
+name: Testlauf
+description: Anwendertest eines Releases durchführen und Ergebnisse festhalten (siehe tests/TESTKONZEPT.md)
+title: "Testlauf v0.3.0"
+labels: ["testlauf"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ablauf: [tests/TESTKONZEPT.md](https://github.com/flushbug/nspanel-energy/blob/main/tests/TESTKONZEPT.md).
+        Testfälle der Reihe nach durchführen. **Bestanden:** Häkchen setzen. **Fehlgeschlagen:** kein Häkchen,
+        `❌ #<Nr.>` dahinter schreiben und einen *Testfehler* anlegen. **Nicht durchführbar:** `⏸ Grund` dahinter.
+        Die Häkchen lassen sich nach dem Anlegen direkt im Issue setzen.
+  - type: input
+    id: version
+    attributes:
+      label: Getestete Version (Firmware)
+      description: Webseite des Panels → Updates → Installiert
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: tft
+    attributes:
+      label: Display-TFT
+      description: Herkunft des TFT auf dem Display
+      placeholder: "von GitHub installiert (Release v0.3.0)"
+  - type: input
+    id: evcc
+    attributes:
+      label: evcc-Version
+      placeholder: "z. B. 0.210.2"
+  - type: input
+    id: setup
+    attributes:
+      label: Umgebung
+      description: Wallbox, Fahrzeug(e), Hausakku ja/nein
+      placeholder: "z. B. go-e Charger, Renault Zoe, kein Hausakku"
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Checkliste
+      description: Erst die Release-Tests, dann die Regression. Ergebnisse direkt hier abhaken.
+      value: |
+        ### Release-Tests v0.2.0 / v0.3.0
+        - [ ] [T020-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-01) Firmware 0.2.0 von Hand einspielen (P1)
+        - [ ] [T020-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-02) Automatisches Update auf die neueste Version (P1)
+        - [ ] [T030-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-01) TFT-Stand nach dem Update auf 0.3.0 (P1)
+        - [ ] [T030-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-02) TFT von GitHub installieren (P1)
+        - [ ] [T030-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-03) TFT-Stand „aktuell“ bleibt nach Neustart (P1)
+        - [ ] [T020-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-03) Update-Bereich auf der Webseite (P2)
+        - [ ] [T020-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-04) Automatische Updates abschalten (P2)
+        - [ ] [T020-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-05) Darstellung mit Montserrat (P2)
+        - [ ] [T020-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-06) Fahrzeugname (P2)
+        - [ ] [T030-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-05) TFT-Upload über den Browser wird erkannt (P2)
+        - [ ] [T030-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-06) Doppelter Start wird verhindert (P3)
+
+        ### Regression
+        - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)
+        - [ ] [RT-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-02) PV-Leistung (P1)
+        - [ ] [RT-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-03) Ladeleistung und Ladebalken (P1)
+        - [ ] [RT-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-04) Phasen-Anzeige (P2)
+        - [ ] [RT-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-05) Hausakku (P2)
+        - [ ] [RT-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-06) Fahrzeug angesteckt (P1)
+        - [ ] [RT-07](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-07) Fahrzeug abgesteckt (P1)
+        - [ ] [RT-08](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-08) Taste rechts: Modus höher (P1)
+        - [ ] [RT-09](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-09) Taste links: Modus niedriger (P1)
+        - [ ] [RT-10](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-10) Modus in evcc geändert (P2)
+        - [ ] [RT-11](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-11) evcc nicht erreichbar (P2)
+        - [ ] [RT-12](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-12) WLAN-Unterbrechung (P2)
+        - [ ] [RT-13](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-13) Webseite und Status (P1)
+        - [ ] [RT-14](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-14) Einstellungen bleiben erhalten (P1)
+        - [ ] [RT-15](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-15) Display-Timeout und Wecken per Taste (P2)
+        - [ ] [RT-16](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-16) Darstellung vollständig (P2)
+        - [ ] [RT-17](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-17) Dauerbetrieb 48 Stunden (P1) – zugleich [T030-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-04) Kein automatisches TFT-Update (P2)
+
+        ### Zusammenfassung (am Ende ausfüllen)
+        bestanden: … / fehlgeschlagen: … / nicht durchführbar: …
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Bemerkungen
+      description: Auffälligkeiten, Fotos vom Display, Screenshots der Webseite

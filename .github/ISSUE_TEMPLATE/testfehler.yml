@@ -1,0 +1,68 @@
+name: Testfehler
+description: Fehler aus einem Testlauf melden (ein Issue pro Fehler)
+title: "[Testfehler] "
+labels: ["testfehler"]
+body:
+  - type: input
+    id: testcase
+    attributes:
+      label: Testfall-ID
+      placeholder: "z. B. RT-08 oder T030-02"
+    validations:
+      required: true
+  - type: input
+    id: run
+    attributes:
+      label: Testlauf
+      description: Nummer des Testlauf-Issues
+      placeholder: "#1"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Firmware-Version
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Schwere
+      description: siehe tests/TESTKONZEPT.md, Abschnitt 6
+      options:
+        - kritisch – Gerät startet nicht / Display bleibt dunkel / unbrauchbar
+        - hoch – falsche Werte oder Kernfunktion geht nicht
+        - mittel – eingeschränkt, es gibt einen Umweg
+        - niedrig – Optik, Texte
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Was wurde gemacht?
+      description: Schritte, möglichst genau
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Ergebnis
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Tatsächliches Ergebnis
+      description: Was ist passiert? Fotos vom Display / Screenshots hier hineinziehen.
+    validations:
+      required: true
+  - type: dropdown
+    id: repro
+    attributes:
+      label: Wiederholbar?
+      options:
+        - immer
+        - manchmal
+        - einmalig
+        - nicht versucht

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Testkonzept und Testfälle
+    url: https://github.com/flushbug/nspanel-energy/blob/main/tests/TESTKONZEPT.md
+    about: Ablauf des Anwendertests, Regressions- und Release-Testfälle
