@@ -9,7 +9,8 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und automatisc
 - Oben PV-Leistung (gelb), darunter Ladeleistung (grün, grau wenn nicht geladen wird)
 - Ladebalken: Ladeleistung im Verhältnis zum einstellbaren Vollausschlag (Standard 22 kW)
 - Links Hausakku, rechts Auto-Akku mit Prozentwert; Farbe < 20 % rot, < 50 % gelb, sonst grün
-- Auto-Spalte nur, solange evcc einen Ladestand meldet; der Name des angesteckten Autos
+- Auto-Spalte nur, solange evcc einen Ladestand meldet (nicht bei Fahrzeugen ohne Anbindung,
+  evcc-Merkmal `Offline`, die immer 0 % melden); der Name des angesteckten Autos
   (evcc `vehicleTitle`) steht unter den Phasen-Blitzen
 - Hausakku abschaltbar oder automatisch ausgeblendet, wenn evcc keinen meldet
 - Phasen-Blitze: gefüllt = aktive Phasen beim Laden

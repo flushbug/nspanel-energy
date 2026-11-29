@@ -112,6 +112,7 @@ static void poll() {
           for (const char *k : {"chargePower", "charging", "connected", "mode", "phasesActive", "vehicleSoc",
                                 "vehicleTitle", "vehicleName"})
             lp[k] = true;
+          f["vehicles"]["*"]["features"] = true;  // "Offline" = vehicle without API, no SoC
         }
         JsonDocument doc;
         DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
@@ -139,6 +140,12 @@ static void poll() {
             if (next.connected) {
               next.vehicle = lp["vehicleTitle"] | "";
               if (next.vehicle.isEmpty()) next.vehicle = lp["vehicleName"] | "";
+              // vehicles without API (feature "Offline") report vehicleSoc 0 – hide the car column
+              const char *name = lp["vehicleName"] | "";
+              if (*name) {
+                for (JsonVariantConst ft : root["vehicles"][name]["features"].as<JsonArrayConst>())
+                  if (strcmp(ft | "", "Offline") == 0) next.carSoc = NAN;
+              }
             }
             next.mode = modeIndex(lp["mode"]);
             next.valid = true;

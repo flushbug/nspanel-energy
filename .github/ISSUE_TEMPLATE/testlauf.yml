@@ -45,6 +45,7 @@ body:
         - [ ] [T020-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-01) Firmware 0.2.0 von Hand einspielen (P1)
         - [ ] [T020-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-02) Automatisches Update auf die neueste Version (P1)
         - [ ] [T030-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-01) TFT-Stand nach dem Update auf 0.3.0 (P1)
+        - [ ] [T030-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-06) Doppelter Start wird verhindert (P3) – zusammen mit T030-02
         - [ ] [T030-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-02) TFT von GitHub installieren (P1)
         - [ ] [T030-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-03) TFT-Stand „aktuell“ bleibt nach Neustart (P1)
         - [ ] [T020-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-03) Update-Bereich auf der Webseite (P2)
@@ -52,7 +53,6 @@ body:
         - [ ] [T020-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-05) Darstellung mit Montserrat (P2)
         - [ ] [T020-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.2.0.md#t020-06) Fahrzeugname (P2)
         - [ ] [T030-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-05) TFT-Upload über den Browser wird erkannt (P2)
-        - [ ] [T030-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.3.0.md#t030-06) Doppelter Start wird verhindert (P3)
 
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)

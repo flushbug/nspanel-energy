@@ -143,6 +143,8 @@ static void handleRoot() {
     h += "<tr><td>Installiert</td><td>" FW_VERSION "</td></tr>";
     h += "<tr><td>Neueste auf GitHub</td><td>" + esc(u.latest.isEmpty() ? String("–") : u.latest) + "</td></tr>";
     h += "<tr><td>Status</td><td>" + esc(u.status) + "</td></tr>";
+    h += String("<tr><td>Automatisch</td><td>") +
+         (cfg.autoUpdate ? "ein (alle 12 Stunden)" : "<b>aus</b> – nur von Hand") + "</td></tr>";
     // display TFT: compare the checksum of the release TFT with the one on the display
     String inst = tftInstalledSha();
     bool tftOffer = false;

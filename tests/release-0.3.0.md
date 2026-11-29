@@ -71,6 +71,8 @@ Danach *Display-TFT* = „aktuell“ (die Prüfsumme wird auch beim Upload über
 ### T030-06
 **Doppelter Start wird verhindert** · P3
 
+Zusammen mit T030-02 durchführen: Der Knopf erscheint nur, solange das TFT nicht aktuell ist.
+
 1. *TFT von GitHub installieren* klicken und bestätigen.
 2. Sofort im Browser zurückgehen und den Knopf erneut klicken (bzw. in einem zweiten Tab).
 
