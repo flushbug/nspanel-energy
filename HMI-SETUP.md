@@ -23,13 +23,14 @@ mit `xstr`, `fill` und `picq` an die Positionen aus `tools/render.py`.
 | ID | Font | Height | Font name |
 |---|---|---|---|
 | 0 | Montserrat Medium | 24 | `montserrat24` |
-| 1 | Montserrat Bold | 40 | `montserrat40b` |
-| 2 | Montserrat Bold | 64 | `montserrat64b` |
+| 1 | Montserrat + Bold | 40 | `montserrat40b` |
+| 2 | Montserrat + Bold | 64 | `montserrat64b` |
 
 Vorher die beiden Dateien aus `fonts/` in Windows installieren (Rechtsklick → *Installieren*):
-der Font Generator bietet nur installierte Schriften an. Den Schnitt direkt auswählen
-(*Montserrat Medium* bzw. *Montserrat Bold*), **ohne** Häkchen bei *Bold* – sonst wird
-zusätzlich künstlich verfettet. Montserrat ist die Schrift der evcc-Oberfläche,
+der Font Generator bietet nur installierte Schriften an. Windows zeigt sie als
+*Montserrat Medium* (Häkchen bei *Bold* aus) und *Montserrat* (das ist die Bold-Datei,
+Häkchen bei *Bold* an – es werden die echten Bold-Glyphen genommen, nichts künstlich verfettet).
+Montserrat ist die Schrift der evcc-Oberfläche,
 Lizenz SIL Open Font License 1.1 (`fonts/OFL.txt`).
 
 ## 4. Program.s

@@ -57,10 +57,11 @@ def rgb565(c):
 # Nextion fonts (Tools > Font Generator, ISO-8859-1). "height" = full cell
 # height in steps of 8; xstr centres the cell in its box.
 # "name" is the font name entered in the Nextion Font Generator; "face" the installed font.
+# Windows lists the Bold file as "Montserrat" (with Bold ticked) and Medium as "Montserrat Medium".
 FONTS = {  # id: (name, cell height, face, file)
     0: ("montserrat24", 24, "Montserrat Medium", "Montserrat-Medium.ttf"),
-    1: ("montserrat40b", 40, "Montserrat Bold", "Montserrat-Bold.ttf"),
-    2: ("montserrat64b", 64, "Montserrat Bold", "Montserrat-Bold.ttf"),
+    1: ("montserrat40b", 40, "Montserrat + Bold", "Montserrat-Bold.ttf"),
+    2: ("montserrat64b", 64, "Montserrat + Bold", "Montserrat-Bold.ttf"),
 }
 
 
@@ -359,9 +360,10 @@ mit `xstr`, `fill` und `picq` an die Positionen aus `tools/render.py`.
 {fonts}
 
 Vorher die beiden Dateien aus `fonts/` in Windows installieren (Rechtsklick → *Installieren*):
-der Font Generator bietet nur installierte Schriften an. Den Schnitt direkt auswählen
-(*Montserrat Medium* bzw. *Montserrat Bold*), **ohne** Häkchen bei *Bold* – sonst wird
-zusätzlich künstlich verfettet. Montserrat ist die Schrift der evcc-Oberfläche,
+der Font Generator bietet nur installierte Schriften an. Windows zeigt sie als
+*Montserrat Medium* (Häkchen bei *Bold* aus) und *Montserrat* (das ist die Bold-Datei,
+Häkchen bei *Bold* an – es werden die echten Bold-Glyphen genommen, nichts künstlich verfettet).
+Montserrat ist die Schrift der evcc-Oberfläche,
 Lizenz SIL Open Font License 1.1 (`fonts/OFL.txt`).
 
 ## 4. Program.s
