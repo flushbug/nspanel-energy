@@ -1,5 +1,6 @@
 # Builds the standalone firmware for a version tag (e.g. v0.2.0) and attaches the images
-# to the GitHub release. Panels with automatic updates install the -ota.bin from there.
+# and the display TFT (tft/nspanel-garage.tft) to the GitHub release.
+# Panels with automatic updates install the -ota.bin from there.
 # FW_VERSION in standalone/platformio.ini must match the tag (without the "v").
 name: release
 
@@ -32,5 +33,7 @@ jobs:
           cd standalone && pio run -e nspanel
       - uses: softprops/action-gh-release@v2
         with:
-          files: standalone/bin/*.bin
+          files: |
+            standalone/bin/*.bin
+            tft/nspanel-garage.tft
           generate_release_notes: true

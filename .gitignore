@@ -2,8 +2,8 @@
 .venv/
 __pycache__/
 **/.pio/
-# Nextion sources: fonts generated from Arial and editor binaries are not redistributed;
-# HMI-SETUP.md describes how to build the TFT
+# old local Nextion work files (Arial fonts, not redistributable); the published
+# HMI/TFT with Montserrat lives in tft/
 nextion/
 # ESPHome
 secrets.yaml

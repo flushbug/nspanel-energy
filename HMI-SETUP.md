@@ -20,13 +20,17 @@ mit `xstr`, `fill` und `picq` an die Positionen aus `tools/render.py`.
 
 ## 3. Fonts (Tools > Font Generator, Code page **ISO-8859-1**, Reihenfolge = ID)
 
-| ID | Font | Height |
-|---|---|---|
-| 0 | Arial | 24 |
-| 1 | Arial Bold | 40 |
-| 2 | Arial Bold | 64 |
+| ID | Font | Height | Font name |
+|---|---|---|---|
+| 0 | Montserrat Medium | 24 | `montserrat24` |
+| 1 | Montserrat Bold | 40 | `montserrat40b` |
+| 2 | Montserrat Bold | 64 | `montserrat64b` |
 
-"Arial Bold" = Arial mit Häkchen bei *Bold*.
+Vorher die beiden Dateien aus `fonts/` in Windows installieren (Rechtsklick → *Installieren*):
+der Font Generator bietet nur installierte Schriften an. Den Schnitt direkt auswählen
+(*Montserrat Medium* bzw. *Montserrat Bold*), **ohne** Häkchen bei *Bold* – sonst wird
+zusätzlich künstlich verfettet. Montserrat ist die Schrift der evcc-Oberfläche,
+Lizenz SIL Open Font License 1.1 (`fonts/OFL.txt`).
 
 ## 4. Program.s
 
@@ -43,7 +47,9 @@ und das Display zeigt nur den Hintergrund.
 
 ## 6. Kompilieren
 
-*File > TFT file output* → `nspanel-garage.tft`, danach nach
-auf der Webseite des Panels unter *Display-TFT hochladen* einspielen.
+*File > TFT file output* → `nspanel-garage.tft`, danach auf der Webseite des Panels unter
+*Display-TFT hochladen* einspielen. Für eine Veröffentlichung HMI und TFT als
+`tft/nspanel-garage.HMI` und `tft/nspanel-garage.tft` ablegen: Die Release-Action hängt das TFT
+an jedes Release.
 
 Ein neues TFT ist nur nötig, wenn sich Bilder oder Fonts ändern.

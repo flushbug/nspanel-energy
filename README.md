@@ -31,7 +31,8 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und automatisc
    und zeigt die Adresse auf dem Display. Verbinden, Seite öffnen (geht meist von selbst auf),
    WLAN, evcc-Adresse und Ladepunkt eintragen, speichern.
 3. **TFT:** auf der Webseite `http://nspanel-garage.local` unter *Display-TFT hochladen* die Datei
-   `nspanel-garage.tft` wählen (dauert 1–3 Minuten, das Display startet danach neu).
+   `nspanel-garage.tft` wählen (aus den [Releases](https://github.com/flushbug/nspanel-energy/releases)
+   oder [tft/](tft/); dauert 1–3 Minuten, das Display startet danach neu).
    Selbst bauen: [HMI-SETUP.md](HMI-SETUP.md).
 
 Die **Weboberfläche** zeigt den Status und hat Einstellungen für WLAN, evcc (Adresse, Ladepunkt,
@@ -86,13 +87,16 @@ pio run -e nspanel
 Nach jedem Build liegen in `standalone/bin/` das komplette Image (`-full.bin`, Adresse 0x0) und
 das Update-Image (`-ota.bin`). Update aus der Entwicklung: Webseite oder `pio run -e nspanel-ota -t upload`.
 
-`tools/render.py` braucht Python 3 mit Pillow (`pip install pillow`) und die Schriften aus
-`FONTS` in `render.py`.
+`tools/render.py` braucht Python 3 mit Pillow (`pip install pillow`); die Schriften liegen in `fonts/`.
 
 **Release veröffentlichen:** `FW_VERSION` in `standalone/platformio.ini` erhöhen, committen, Tag
 setzen (`git tag v0.2.1 && git push --tags`). Die GitHub Action baut die Firmware und hängt
-`-full.bin` und `-ota.bin` an das Release.
+`-full.bin`, `-ota.bin` und `tft/nspanel-garage.tft` an das Release.
 
 ## Lizenz
 
-GPL-3.0, siehe [LICENSE](LICENSE).
+Firmware und Werkzeuge: GPL-3.0, siehe [LICENSE](LICENSE).
+
+Schrift: [Montserrat](https://github.com/JulietaUla/Montserrat), dieselbe wie in der evcc-Oberfläche
+(in `fonts/` und als daraus erzeugte Nextion-Schriften im TFT), SIL Open Font License 1.1, siehe
+[fonts/OFL.txt](fonts/OFL.txt).

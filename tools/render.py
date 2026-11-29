@@ -7,6 +7,7 @@ Single source of truth for all coordinates. Generates:
   out/bg_active.png   Nextion picture 1: wallbox icon green, phase bolts filled
   out/preview.png     background + sample values (what the panel will look like)
   out/preview_2x.png  same, scaled x2
+  out/preview_states.png  charging next to idle without a car (README)
   ../HMI-SETUP.md     one-time Nextion Editor setup (images, fonts, page)
   ../esphome/nspanel-garage.yaml  ESPHome config, only if the (local) template tools/nspanel-garage.in.yaml exists
   ../standalone/src/layout.h      same layout for the standalone firmware
@@ -24,7 +25,9 @@ W, H = 480, 320
 # The NSPanel EU bezel hides roughly the last 30-40 px on the right (car side).
 # All content stays within VW; the rest of the screen stays black.
 VW = 440
-FONT_DIR = Path("C:/Windows/Fonts")
+# Montserrat, the font of the evcc web UI (SIL OFL 1.1, see fonts/OFL.txt): free to
+# redistribute, so the fonts built from it may ship inside the published TFT.
+FONT_DIR = ROOT / "fonts"
 
 
 # ---- colours (same as the knob / T-Display) ---------------------------------
@@ -53,10 +56,11 @@ def rgb565(c):
 
 # Nextion fonts (Tools > Font Generator, ISO-8859-1). "height" = full cell
 # height in steps of 8; xstr centres the cell in its box.
-FONTS = {  # id: (name, cell height, bold, file)
-    0: ("Arial", 24, False, "arial.ttf"),
-    1: ("Arial Bold", 40, True, "arialbd.ttf"),
-    2: ("Arial Bold", 64, True, "arialbd.ttf"),
+# "name" is the font name entered in the Nextion Font Generator; "face" the installed font.
+FONTS = {  # id: (name, cell height, face, file)
+    0: ("montserrat24", 24, "Montserrat Medium", "Montserrat-Medium.ttf"),
+    1: ("montserrat40b", 40, "Montserrat Bold", "Montserrat-Bold.ttf"),
+    2: ("montserrat64b", 64, "Montserrat Bold", "Montserrat-Bold.ttf"),
 }
 
 
@@ -89,8 +93,8 @@ MODES = [("off", "Aus", OFF), ("smart", "Smart", SMART), ("now", "Sofort", NOW)]
 # Dynamic areas drawn by the firmware: name -> (x, y, w, h, font, colour, xcen, sample)
 # font None = filled area (bar / battery), not text. Samples are worst cases.
 COMP = {
-    "tPv": (150, 10, VX - 150, 64, 2, PV, 2, "22,0 kW"),
-    "tCharge": (150, 86, VX - 150, 64, 2, CHARGE, 2, "22,0 kW"),
+    "tPv": (140, 10, VX - 140, 64, 2, PV, 2, "24,4 kW"),
+    "tCharge": (140, 86, VX - 140, 64, 2, CHARGE, 2, "24,4 kW"),
     "jCharge": (*BAR, None, CHARGE, None, 50),
     "jHome": (BAT_L_X + 4, BAT_Y + 4, BAT_W - 8, BAT_H - 8, None, BATT_HIGH, None, 65),
     "jCar": (BAT_R_X + 4, BAT_Y + 4, BAT_W - 8, BAT_H - 8, None, BATT_MID, None, 42),
@@ -327,7 +331,7 @@ def device_yaml():
 
 
 def setup_md():
-    fonts = "\n".join(f"| {i} | {n} | {cell} |" for i, (n, cell, _b, _f) in FONTS.items())
+    fonts = "\n".join(f"| {i} | {face} | {cell} | `{n}` |" for i, (n, cell, face, _f) in FONTS.items())
     return f"""# HMI-Einrichtung im Nextion Editor (einmalig)
 
 Automatisch erzeugt von `tools/render.py` - nicht von Hand bearbeiten.
@@ -350,11 +354,15 @@ mit `xstr`, `fill` und `picq` an die Positionen aus `tools/render.py`.
 
 ## 3. Fonts (Tools > Font Generator, Code page **ISO-8859-1**, Reihenfolge = ID)
 
-| ID | Font | Height |
-|---|---|---|
+| ID | Font | Height | Font name |
+|---|---|---|---|
 {fonts}
 
-"Arial Bold" = Arial mit Häkchen bei *Bold*.
+Vorher die beiden Dateien aus `fonts/` in Windows installieren (Rechtsklick → *Installieren*):
+der Font Generator bietet nur installierte Schriften an. Den Schnitt direkt auswählen
+(*Montserrat Medium* bzw. *Montserrat Bold*), **ohne** Häkchen bei *Bold* – sonst wird
+zusätzlich künstlich verfettet. Montserrat ist die Schrift der evcc-Oberfläche,
+Lizenz SIL Open Font License 1.1 (`fonts/OFL.txt`).
 
 ## 4. Program.s
 
@@ -371,8 +379,10 @@ und das Display zeigt nur den Hintergrund.
 
 ## 6. Kompilieren
 
-*File > TFT file output* → `nspanel-garage.tft`, danach nach
-auf der Webseite des Panels unter *Display-TFT hochladen* einspielen.
+*File > TFT file output* → `nspanel-garage.tft`, danach auf der Webseite des Panels unter
+*Display-TFT hochladen* einspielen. Für eine Veröffentlichung HMI und TFT als
+`tft/nspanel-garage.HMI` und `tft/nspanel-garage.tft` ablegen: Die Release-Action hängt das TFT
+an jedes Release.
 
 Ein neues TFT ist nur nötig, wenn sich Bilder oder Fonts ändern.
 """
@@ -386,6 +396,12 @@ if __name__ == "__main__":
                                batt_soc=65, car_soc=42, mode=1, vehicle="Zoe"))
     prev.save(OUT / "preview.png")
     prev.resize((W * 2, H * 2), Image.NEAREST).save(OUT / "preview_2x.png")
+    idle = render_preview(dict(pv=2300, charge=0, max_kw=22, charging=False, phases=0,
+                               batt_soc=88, car_soc=None, mode=0, vehicle=""))
+    states = Image.new("RGB", (W * 2 + 16, H), (40, 40, 40))   # README image: charging | no car
+    states.paste(prev, (0, 0))
+    states.paste(idle, (W + 16, 0))
+    states.save(OUT / "preview_states.png")
     (ROOT / "HMI-SETUP.md").write_text(setup_md(), encoding="utf-8")
     if (ROOT / "tools" / "nspanel-garage.in.yaml").exists():   # ESPHome variant, not part of the repo
         (ROOT / "esphome").mkdir(exist_ok=True)
