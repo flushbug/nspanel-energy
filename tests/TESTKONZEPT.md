@@ -68,6 +68,21 @@ Release veröffentlicht ──► Testlauf-Issue anlegen ──► Testfälle du
    Fehler-Issue) und das Testmanagement schließt es.
 7. **Freigabe:** Der Testlauf wird geschlossen, wenn das Abnahmekriterium erfüllt ist.
 
+### Testlauf mit Claude (optional)
+
+Der Tester kann den Lauf von Claude Code begleiten lassen. Claude fragt Panel-Webseite, evcc und
+GitHub selbst ab, leitet die Schritte am Gerät an (Tasten, Strom, Fahrzeug macht weiter der
+Tester) und pflegt Checkliste, Kommentare und Testfehler im Testlauf-Issue.
+
+1. Einmalig: [Claude Code](https://claude.com/claude-code) und die
+   [GitHub CLI](https://cli.github.com/) installieren, `gh auth login --web` mit dem eigenen
+   GitHub-Konto; der Rechner muss im selben Netz wie Panel und evcc sein.
+2. `gh repo clone flushbug/nspanel-energy`, im Ordner `claude` starten.
+3. `/anwendertest` eingeben (Anleitung: [.claude/skills/anwendertest/SKILL.md](../.claude/skills/anwendertest/SKILL.md)).
+
+Claude fragt vor jeder Aktion mit Wirkung (Lademodus ändern, Neustart, Update) nach und ändert
+keine Einstellungen des Panels.
+
 ## 5. Abnahmekriterium
 
 - alle **P1**-Testfälle bestanden,
