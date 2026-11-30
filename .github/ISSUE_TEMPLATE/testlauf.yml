@@ -41,7 +41,7 @@ body:
       label: Checkliste
       description: Erst die Release-Tests, dann die Regression. Ergebnisse direkt hier abhaken.
       value: |
-        ### Release-Tests v0.4.0
+        ### Release-Tests v0.4.0 (Ladelimit, Tasten)
         - [ ] [T040-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.0.md#t040-01) Beschriftung über den Tasten (P1)
         - [ ] [T040-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.0.md#t040-02) Ladelimit in % (Fahrzeug mit Ladestand) (P1)
         - [ ] [T040-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.0.md#t040-03) Ladelimit in kWh (Fahrzeug ohne Ladestand) (P1)
@@ -50,7 +50,11 @@ body:
         - [ ] [T040-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.0.md#t040-06) Stufen auf der Webseite einstellen (P2)
         - [ ] [T040-07](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.0.md#t040-07) Fahrzeug ohne Ladestand: keine Auto-Spalte (P2)
         - [ ] [T040-08](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.0.md#t040-08) Tasten tauschen (P3)
-        - [ ] [T040-09](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.0.md#t040-09) Zeile „Automatisch“ bei den Updates (P3)
+
+        ### Release-Tests v0.4.1 (Updates nur auf Wunsch)
+        - [ ] [T041-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.1.md#t041-01) Nach dem Update: Installation nur per Knopf (P1)
+        - [ ] [T041-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.1.md#t041-02) Neue Version wird angezeigt, nicht installiert (P1)
+        - [ ] [T041-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.1.md#t041-03) Automatische Installation einschalten (P2)
 
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)
