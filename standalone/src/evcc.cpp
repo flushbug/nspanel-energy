@@ -2,6 +2,8 @@
 // requests never block the knob or the display.
 //   read:  GET  <url>/api/state
 //   write: POST <url>/api/loadpoints/<n>/mode/<mode>
+//          POST <url>/api/loadpoints/<n>/limitsoc/<%>       (session limit, cleared on disconnect)
+//          POST <url>/api/loadpoints/<n>/limitenergy/<kWh>  (vehicles without SoC, 0 = none)
 //   auth:  Bearer API key, or POST <url>/api/auth/login {"password": ...} -> cookie "auth"
 #include <WiFi.h>
 #include <HTTPClient.h>
@@ -12,6 +14,8 @@ static SemaphoreHandle_t lock;
 static EvccState state;
 static volatile uint32_t version = 0;
 static volatile int pendingMode = -1;
+static volatile LimitKind pendingLimitKind = LIMIT_NONE;
+static volatile float pendingLimit = 0;
 static String authCookie;
 static String lastCommand = "none yet";
 
@@ -34,6 +38,16 @@ EvccState evccGet() {
 uint32_t evccVersion() { return version; }
 
 void evccSetMode(int mode) { pendingMode = mode; }
+
+void evccSetLimit(LimitKind kind, float value) {
+  pendingLimit = value;
+  pendingLimitKind = kind;
+}
+
+LimitKind limitKind(const EvccState &s) {
+  if (!s.valid || !s.connected) return LIMIT_NONE;
+  return isnan(s.carSoc) ? LIMIT_KWH : LIMIT_SOC;
+}
 
 static String baseUrl() {
   String u = cfg.evccUrl;
@@ -110,7 +124,7 @@ static void poll() {
           f["battery"]["power"] = true;
           JsonObject lp = f["loadpoints"].add<JsonObject>();
           for (const char *k : {"chargePower", "charging", "connected", "mode", "phasesActive", "vehicleSoc",
-                                "vehicleTitle", "vehicleName"})
+                                "vehicleTitle", "vehicleName", "effectiveLimitSoc", "limitEnergy"})
             lp[k] = true;
           f["vehicles"]["*"]["features"] = true;  // "Offline" = vehicle without API, no SoC
         }
@@ -140,12 +154,15 @@ static void poll() {
             if (next.connected) {
               next.vehicle = lp["vehicleTitle"] | "";
               if (next.vehicle.isEmpty()) next.vehicle = lp["vehicleName"] | "";
-              // vehicles without API (feature "Offline") report vehicleSoc 0 – hide the car column
+              // guest vehicles and vehicles without API (feature "Offline") report vehicleSoc 0:
+              // hide the car column, the charge limit is then set in kWh
               const char *name = lp["vehicleName"] | "";
-              if (*name) {
+              if (!*name && !(next.carSoc > 0)) next.carSoc = NAN;   // guest vehicle
+              else
                 for (JsonVariantConst ft : root["vehicles"][name]["features"].as<JsonArrayConst>())
                   if (strcmp(ft | "", "Offline") == 0) next.carSoc = NAN;
-              }
+              next.limitSoc = num(lp["effectiveLimitSoc"]);
+              next.limitKwh = num(lp["limitEnergy"]);
             }
             next.mode = modeIndex(lp["mode"]);
             next.valid = true;
@@ -162,8 +179,9 @@ static void poll() {
   version++;
 }
 
-static bool postMode(int mode) {
-  String url = baseUrl() + "/api/loadpoints/" + String(cfg.loadpoint) + "/mode/" + cfg.modeApi[mode];
+// POST <url>/api/loadpoints/<n>/<what>, result shown on the status page
+static bool postLoadpoint(const String &what) {
+  String url = baseUrl() + "/api/loadpoints/" + String(cfg.loadpoint) + "/" + what;
   for (int attempt = 0; attempt < 2; attempt++) {
     HTTPClient http;
     http.setTimeout(3000);
@@ -171,8 +189,8 @@ static bool postMode(int mode) {
     addAuth(http);
     int code = http.POST("");
     http.end();
-    String result = cfg.modeApi[mode] + ": " + (code > 0 ? "HTTP " + String(code) : HTTPClient::errorToString(code));
-    Serial.printf("[%lu] mode %s\n", millis(), result.c_str());
+    String result = what + ": " + (code > 0 ? "HTTP " + String(code) : HTTPClient::errorToString(code));
+    Serial.printf("[%lu] evcc %s\n", millis(), result.c_str());
     xSemaphoreTake(lock, portMAX_DELAY);
     lastCommand = result;
     xSemaphoreGive(lock);
@@ -189,8 +207,14 @@ static void task(void *) {
     int m = pendingMode;
     if (m >= 0) {
       pendingMode = -1;
-      postMode(m);
+      postLoadpoint("mode/" + cfg.modeApi[m]);
       lastPoll = 0;  // show the result right away
+    }
+    LimitKind k = pendingLimitKind;
+    if (k != LIMIT_NONE) {
+      pendingLimitKind = LIMIT_NONE;
+      postLoadpoint(String(k == LIMIT_SOC ? "limitsoc/" : "limitenergy/") + String((float) pendingLimit, 0));
+      lastPoll = 0;
     }
     if (lastPoll == 0 || millis() - lastPoll >= cfg.pollMs) {
       lastPoll = millis();

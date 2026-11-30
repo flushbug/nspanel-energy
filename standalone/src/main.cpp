@@ -3,9 +3,9 @@
 // charge mode with the two buttons below the display. Talks directly to the evcc
 // REST API; settings, firmware and TFT upload via a local web page.
 //
-// Operation: left button = one mode down, right = one mode up, sent to evcc at once
-// (no confirmation, same as the ESPHome variant). With a display timeout set, the
-// backlight goes off; the first press then only wakes it up.
+// Operation (issue #2, variant B): right button = next charge mode, left button = next
+// charge limit step, both cycle and are sent to evcc at once (swapped with "Tasten tauschen").
+// With a display timeout set, the backlight goes off; the first press then only wakes it up.
 #include <WiFi.h>
 #include "app.h"
 
@@ -19,6 +19,9 @@ static UiState ui;
 static bool displayOn = false;
 static uint32_t lastActivity = 0, setupSince = 0, optimisticAt = 0;
 static int optimisticMode = -1;
+static LimitKind optimisticKind = LIMIT_NONE;
+static float optimisticLimit = NAN;
+static uint32_t optimisticLimitAt = 0;
 static uint32_t lastVersion = 0;
 static uint8_t appliedBrightness = 0;
 static bool dirty = true;
@@ -37,11 +40,36 @@ static void sleepDisplay() {
   backlightSet(0);
 }
 
-// next enabled mode in direction dir, no wrap-around (like the ESPHome variant)
-static int stepMode(int from, int dir) {
-  for (int m = from + dir; m >= 0 && m < MODE_COUNT; m += dir)
+// next enabled mode, Aus -> Smart -> Sofort -> Aus ...
+static int nextMode(int from) {
+  for (int i = 1; i <= MODE_COUNT; i++) {
+    int m = (from + i) % MODE_COUNT;
     if (cfg.modeEnabled[m]) return m;
+  }
   return from;
+}
+
+// next charge limit step after cur in the configured list, wrapping around. A value that is
+// not in the list (e.g. the vehicle's own limit) goes to the next higher step; 0 kWh = no limit.
+static float nextLimit(const String &list, float cur) {
+  float steps[16];
+  int n = 0, from = 0;
+  while (n < 16 && from <= (int) list.length()) {
+    int comma = list.indexOf(',', from);
+    if (comma < 0) comma = list.length();
+    String t = list.substring(from, comma);
+    t.trim();
+    if (!t.isEmpty()) steps[n++] = t.toFloat();
+    from = comma + 1;
+  }
+  if (n == 0) return NAN;
+  if (isnan(cur)) return steps[0];
+  for (int i = 0; i < n; i++)
+    if (fabsf(steps[i] - cur) < 0.5f) return steps[(i + 1) % n];
+  auto rank = [](float v) { return v <= 0 ? 1e9f : v; };   // "no limit" counts as highest
+  for (int i = 0; i < n; i++)
+    if (rank(steps[i]) > rank(cur)) return steps[i];
+  return steps[0];
 }
 
 static bool connectWifi() {
@@ -118,24 +146,37 @@ void loop() {
   EvccState s = evccGet();
 
   // ---- buttons: one step per press, sent to evcc right away
-  int steps = buttonsTakeSteps();
-  if (steps != 0) {
+  int modePresses, limitPresses;
+  buttonsTake(modePresses, limitPresses);
+  LimitKind kind = limitKind(s);
+  float curLimit = kind == LIMIT_SOC ? s.limitSoc : kind == LIMIT_KWH ? s.limitKwh : NAN;
+  if (optimisticKind != LIMIT_NONE && optimisticKind == kind) curLimit = optimisticLimit;
+  if (modePresses || limitPresses) {
+    String what = modePresses ? "mode button" : "limit button";
     int cur = optimisticMode >= 0 ? optimisticMode : s.mode;
-    String what = steps > 0 ? "right" : "left";
     if (!displayOn) {
       wake();
       what += ", woke display";
-    } else if (cur < 0) {
-      what += ", mode unknown";
-    } else {
-      int next = stepMode(cur, steps > 0 ? 1 : -1);
-      if (next != cur) {
+    } else if (modePresses) {
+      if (cur < 0) {
+        what += ", mode unknown";
+      } else {
+        int next = nextMode(cur);
         optimisticMode = next;
         optimisticAt = now;
         evccSetMode(next);
         what += ", -> " + cfg.modeApi[next];
-      } else {
-        what += ", already at the end";
+      }
+    } else if (kind == LIMIT_NONE) {
+      what += ", no vehicle connected";
+    } else {
+      float next = nextLimit(kind == LIMIT_SOC ? cfg.limitSocSteps : cfg.limitKwhSteps, curLimit);
+      if (!isnan(next)) {
+        optimisticKind = kind;
+        optimisticLimit = curLimit = next;
+        optimisticLimitAt = now;
+        evccSetLimit(kind, next);
+        what += ", -> " + String(next, 0) + (kind == LIMIT_SOC ? " %" : " kWh");
       }
     }
     lastInput = String(now / 1000) + " s: " + what;
@@ -152,6 +193,16 @@ void loop() {
   if (updaterBusy() != ui.updating) {
     ui.updating = updaterBusy();
     if (ui.updating) wake();
+    dirty = true;
+  }
+
+  if (optimisticKind != LIMIT_NONE && now - optimisticLimitAt > MODE_HOLD_MS) {
+    optimisticKind = LIMIT_NONE;
+    dirty = true;
+  }
+  if (kind != ui.limitKind || !(curLimit == ui.limit || (isnan(curLimit) && isnan(ui.limit)))) {
+    ui.limitKind = kind;
+    ui.limit = curLimit;
     dirty = true;
   }
 

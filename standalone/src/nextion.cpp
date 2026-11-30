@@ -239,11 +239,23 @@ void displayRender(const EvccState &s, const UiState &ui) {
   int ph = chg ? s.phases : 0;
   for (int i = 0; i < 3; i++) crop(*qPhase[i], i < ph ? PIC_ACTIVE : PIC_BG);
 
+  // bottom row: one card above each button (left = charge limit, right = mode; swapped with
+  // "Tasten tauschen"). Caption and card are drawn on solid colour and cover the arrows of
+  // the background picture.
+  const Box &limBox = cfg.swapButtons ? tMode : tLimit, &limCap = cfg.swapButtons ? tModeCap : tLimitCap;
+  const Box &modeBox = cfg.swapButtons ? tLimit : tMode, &modeCap = cfg.swapButtons ? tLimitCap : tModeCap;
+  label(limCap, "Ladelimit", C_GREY, C_BLACK);
+  label(modeCap, "Modus", C_GREY, C_BLACK);
+  String lim = "-";   // ASCII: the en dash is not in ISO-8859-1
+  if (ui.limitKind == LIMIT_SOC && !isnan(ui.limit)) lim = String(ui.limit, 0) + " %";
+  else if (ui.limitKind == LIMIT_KWH && !isnan(ui.limit)) lim = ui.limit > 0 ? String(ui.limit, 0) + " kWh" : "voll";
+  label(limBox, lim, ui.limitKind == LIMIT_NONE ? C_GREY : C_WHITE, C_TRACK);
+
   static const uint16_t colours[] = {C_OFF, C_SMART, C_NOW};
-  if (ui.updating) label(tMode, "Update", C_WHITE, C_SMART);
-  else if (!s.valid && s.updatedAt) label(tMode, "evcc?", C_WHITE, C_NOW);
-  else if (ui.mode >= 0) label(tMode, cfg.label[ui.mode], C_WHITE, colours[ui.mode]);
-  else label(tMode, "?", C_GREY, C_TRACK);
+  if (ui.updating) label(modeBox, "Update", C_WHITE, C_SMART);
+  else if (!s.valid && s.updatedAt) label(modeBox, "evcc?", C_WHITE, C_NOW);
+  else if (ui.mode >= 0) label(modeBox, cfg.label[ui.mode], C_WHITE, colours[ui.mode]);
+  else label(modeBox, "?", C_GREY, C_TRACK);
 }
 
 // ---------------------------------------------------------------- TFT upload

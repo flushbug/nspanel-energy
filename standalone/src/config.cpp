@@ -32,7 +32,11 @@ void configLoad() {
   cfg.swapButtons = prefs.getBool("swapbtn", d.swapButtons);
   cfg.brightness = prefs.getUChar("bright", d.brightness);
   cfg.autoUpdate = prefs.getBool("autoupd", d.autoUpdate);
+  cfg.limitSocSteps = prefs.getString("lsoc", d.limitSocSteps);
+  cfg.limitKwhSteps = prefs.getString("lkwh", d.limitKwhSteps);
   prefs.end();
+  if (cfg.limitSocSteps.isEmpty()) cfg.limitSocSteps = d.limitSocSteps;
+  if (cfg.limitKwhSteps.isEmpty()) cfg.limitKwhSteps = d.limitKwhSteps;
 
   if (cfg.hostname.isEmpty()) cfg.hostname = d.hostname;
   if (cfg.loadpoint < 1) cfg.loadpoint = 1;
@@ -67,6 +71,8 @@ void configSave() {
   prefs.putBool("swapbtn", cfg.swapButtons);
   prefs.putUChar("bright", cfg.brightness);
   prefs.putBool("autoupd", cfg.autoUpdate);
+  prefs.putString("lsoc", cfg.limitSocSteps);
+  prefs.putString("lkwh", cfg.limitKwhSteps);
   prefs.end();
 }
 

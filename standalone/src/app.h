@@ -36,7 +36,10 @@ struct Config {
   // evcc mode names; current evcc: off / smart / now (older versions: off / pv / now, plus minpv)
   String modeApi[MODE_COUNT] = {"off", "smart", "now"};
   bool showHomeBatt = true;         // false = no home battery: left column stays empty
-  bool swapButtons = false;         // true = left button steps up, right button down
+  bool swapButtons = false;         // false: left = charge limit, right = mode; true: swapped
+  // charge limit steps of the limit button, cycled in this order (issue #2)
+  String limitSocSteps = "50,60,70,80,90,100";   // %, vehicles with known SoC
+  String limitKwhSteps = "5,10,20,30,40,0";      // kWh, vehicles without SoC; 0 = no limit
   uint8_t brightness = 80;          // %
   bool autoUpdate = true;           // install new GitHub releases automatically
 };
@@ -58,12 +61,18 @@ struct EvccState {
   int phases = 0;
   String vehicle;                   // evcc vehicleTitle of the connected vehicle, empty without one
   int mode = -1;                    // Mode index or -1 = unknown
+  float limitSoc = NAN;             // evcc effectiveLimitSoc (%)
+  float limitKwh = NAN;             // evcc limitEnergy (kWh), 0 = none
   String error;                     // last error message, empty if ok
   uint32_t updatedAt = 0;
 };
 void evccBegin();                   // starts the background poll task
 EvccState evccGet();                // thread-safe copy of the latest state
 void evccSetMode(int mode);         // queues a mode change
+// charge limit kind for the connected vehicle: SoC in % if evcc knows its SoC, else energy in kWh
+enum LimitKind : uint8_t { LIMIT_NONE = 0, LIMIT_SOC, LIMIT_KWH };
+LimitKind limitKind(const EvccState &s);
+void evccSetLimit(LimitKind kind, float value);  // queues a limit change
 uint32_t evccVersion();             // increments on every new state
 String evccLastCommand();           // result of the last mode change, for the status page
 extern String lastInput;            // last button event, for the status page
@@ -71,6 +80,8 @@ extern String lastInput;            // last button event, for the status page
 // ---------------------------------------------------------------- Nextion display
 struct UiState {
   int mode = -1;                    // mode shown (optimistic after a button press)
+  LimitKind limitKind = LIMIT_NONE; // charge limit shown
+  float limit = NAN;
   bool setupMode = false;           // WiFi access point active
   bool updating = false;            // firmware download running
   String setupSsid;
@@ -95,7 +106,8 @@ String tftInstalledSha();           // SHA-256 of the TFT last uploaded successf
 
 // ---------------------------------------------------------------- Buttons
 void buttonsBegin();
-int buttonsTakeSteps();             // -1 / +1 per press since the last call (left / right)
+// presses since the last call: mode button (right) and limit button (left), swapped by cfg.swapButtons
+void buttonsTake(int &modePresses, int &limitPresses);
 
 // ---------------------------------------------------------------- Updates from GitHub Releases
 struct UpdateInfo {

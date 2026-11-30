@@ -91,10 +91,14 @@ static void handleRoot() {
     h += "<tr><td>Ladeleistung</td><td>" + fmt(s.chargeW, "kW", 1000) + "</td></tr>";
     h += "<tr><td>Modus</td><td>" + String(s.mode >= 0 ? cfg.modeApi[s.mode].c_str() : "?") + "</td></tr>";
     h += "<tr><td>Fahrzeug</td><td>" + (s.connected ? esc(s.vehicle.isEmpty() ? String("unbekannt") : s.vehicle) + ", " + fmt(s.carSoc, "%", 1, 0) : String("nicht angesteckt")) + "</td></tr>";
+    LimitKind lk = limitKind(s);
+    h += "<tr><td>Ladelimit</td><td>" + String(lk == LIMIT_SOC ? fmt(s.limitSoc, "%", 1, 0)
+                                               : lk == LIMIT_KWH ? (s.limitKwh > 0 ? fmt(s.limitKwh, "kWh", 1, 0) : String("keins (voll)"))
+                                               : String("–")) + "</td></tr>";
     h += "<tr><td>Hausakku</td><td>" + fmt(s.battSoc, "%", 1, 0) + "</td></tr>";
   }
   h += "<tr><td>Letzte Taste</td><td>" + esc(lastInput) + "</td></tr>";
-  h += "<tr><td>Letzter Moduswechsel</td><td>" + esc(evccLastCommand()) + "</td></tr>";
+  h += "<tr><td>Letzter Befehl an evcc</td><td>" + esc(evccLastCommand()) + "</td></tr>";
   h += "<tr><td>Display</td><td>" + displayInfo() + "</td></tr>";
   h += "<tr><td>IP</td><td>" + (setup_ ? WiFi.softAPIP().toString() : WiFi.localIP().toString()) + "</td></tr>";
   h += "<tr><td>Firmware</td><td>" FW_VERSION "</td></tr>";
@@ -121,8 +125,12 @@ static void handleRoot() {
   h += "<label>Display aus nach (s, 0 = immer an)</label><input type='number' min='0' max='3600' name='tout' value='" + String(cfg.timeoutS) + "'>";
   h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + String(cfg.maxKw, 1) + "'>";
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
-  h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Stufe höher)</label>";
+  h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Modus, rechts = Ladelimit)</label>";
   h += "<input type='checkbox' name='autoupd' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren</label></div>";
+  h += "<label>Ladelimit-Stufen in % (Fahrzeug mit Ladestand), durch Komma getrennt</label><input type='text' name='lsoc' value='" + esc(cfg.limitSocSteps) + "' placeholder='50,60,70,80,90,100'>";
+  h += "<label>Ladelimit-Stufen in kWh (Fahrzeug ohne Ladestand), 0 = kein Limit</label><input type='text' name='lkwh' value='" + esc(cfg.limitKwhSteps) + "' placeholder='5,10,20,30,40,0'>";
+  h += "<small>Die linke Taste schaltet in dieser Reihenfolge weiter, nach der letzten Stufe wieder zur ersten. "
+       "evcc setzt das Limit beim Abstecken zurück.</small>";
   h += "<label>Modi (Haken = per Taste erreichbar), Beschriftung, evcc-Name</label><div class='row'>";
   for (int i = 0; i < MODE_COUNT; i++) {
     h += "<input type='checkbox' name='m" + String(i) + "e' value='1'" + checked(cfg.modeEnabled[i]) + ">";
@@ -237,6 +245,22 @@ static void handleSave() {
   cfg.showHomeBatt = server.hasArg("hbatt");
   cfg.swapButtons = server.hasArg("swapbtn");
   cfg.autoUpdate = server.hasArg("autoupd");
+  // limit steps: keep only numbers in range, ignore an empty or invalid list
+  auto steps = [&](const char *n, int lo, int hi, String &dst) {
+    String in = arg(n), out;
+    int from = 0;
+    while (from <= (int) in.length()) {
+      int comma = in.indexOf(',', from);
+      if (comma < 0) comma = in.length();
+      String t = in.substring(from, comma);
+      t.trim();
+      if (!t.isEmpty() && t.toInt() >= lo && t.toInt() <= hi) out += (out.isEmpty() ? "" : ",") + String(t.toInt());
+      from = comma + 1;
+    }
+    if (!out.isEmpty()) dst = out;
+  };
+  steps("lsoc", 1, 100, cfg.limitSocSteps);
+  steps("lkwh", 0, 200, cfg.limitKwhSteps);
   bool any = false;
   for (int i = 0; i < MODE_COUNT; i++) {
     String k = String("m") + i;

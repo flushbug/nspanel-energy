@@ -14,9 +14,13 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und automatisc
   (evcc `vehicleTitle`) steht unter den Phasen-Blitzen
 - Hausakku abschaltbar oder automatisch ausgeblendet, wenn evcc keinen meldet
 - Phasen-Blitze: gefüllt = aktive Phasen beim Laden
-- Modus-Feld: Aus (grau), Smart (blau), Sofort (rot)
-- **Tasten:** links = Modus eine Stufe zurück, rechts = eine Stufe vor, wirkt sofort.
-  Die Relais bleiben aus, keine Touch-Bedienung.
+- Unten über jeder Taste, was sie tut: links **Ladelimit** mit dem aktuellen Wert, rechts
+  **Modus**: Aus (grau), Smart (blau), Sofort (rot)
+- **Tasten:** rechts = nächster Modus (Aus → Smart → Sofort → Aus …), links = nächste
+  Ladelimit-Stufe, wirkt sofort. Mit Ladestand des Autos ein Limit in % (Standard 50–100 %),
+  ohne Ladestand ein Energielimit in kWh (Standard 5/10/20/30/40 kWh/voll). Stufen auf der
+  Webseite einstellbar, evcc setzt das Limit beim Abstecken zurück. Tasten auf der Webseite
+  tauschbar. Die Relais bleiben aus, keine Touch-Bedienung.
 - Der Inhalt nutzt nur die linken 440 px: Der Rahmen des NSPanel EU verdeckt rechts etwa 30–40 px.
 
 ## Einrichtung
@@ -38,7 +42,7 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und automatisc
 
 Die **Weboberfläche** zeigt den Status und hat Einstellungen für WLAN, evcc (Adresse, Ladepunkt,
 Login oder API-Key), Helligkeit, Display-Timeout, Modi und Beschriftungen, Admin-Passwort,
-Firmware-Update und TFT-Upload.
+Ladelimit-Stufen, Firmware-Update und TFT-Upload.
 
 **In ein anderes WLAN:** Ist das gespeicherte WLAN nicht erreichbar, öffnet das Panel nach
 20 Sekunden selbst den Hotspot. Sonst auf der Webseite das neue WLAN eintragen.
