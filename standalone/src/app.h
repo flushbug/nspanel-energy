@@ -36,7 +36,7 @@ struct Config {
   // evcc mode names; current evcc: off / smart / now (older versions: off / pv / now, plus minpv)
   String modeApi[MODE_COUNT] = {"off", "smart", "now"};
   bool showHomeBatt = true;         // false = no home battery: left column stays empty
-  bool swapButtons = false;         // false: left = charge limit, right = mode; true: swapped
+  bool swapButtons = false;         // false: left = mode, right = charge limit; true: swapped
   // charge limit steps of the limit button, cycled in this order (issue #2)
   String limitSocSteps = "50,60,70,80,90,100";   // %, vehicles with known SoC
   String limitKwhSteps = "5,10,20,30,40,0";      // kWh, vehicles without SoC; 0 = no limit
@@ -106,7 +106,7 @@ String tftInstalledSha();           // SHA-256 of the TFT last uploaded successf
 
 // ---------------------------------------------------------------- Buttons
 void buttonsBegin();
-// presses since the last call: mode button (right) and limit button (left), swapped by cfg.swapButtons
+// presses since the last call: mode button (left) and limit button (right), swapped by cfg.swapButtons
 void buttonsTake(int &modePresses, int &limitPresses);
 
 // ---------------------------------------------------------------- Updates from GitHub Releases

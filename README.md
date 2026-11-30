@@ -14,9 +14,9 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und automatisc
   (evcc `vehicleTitle`) steht unter den Phasen-Blitzen
 - Hausakku abschaltbar oder automatisch ausgeblendet, wenn evcc keinen meldet
 - Phasen-Blitze: gefüllt = aktive Phasen beim Laden
-- Unten über jeder Taste, was sie tut: links **Ladelimit** mit dem aktuellen Wert, rechts
-  **Modus**: Aus (grau), Smart (blau), Sofort (rot)
-- **Tasten:** rechts = nächster Modus (Aus → Smart → Sofort → Aus …), links = nächste
+- Unten über jeder Taste, was sie tut: links **Modus**: Aus (grau), Smart (blau), Sofort (rot),
+  rechts **Ladelimit** mit dem aktuellen Wert
+- **Tasten:** links = nächster Modus (Aus → Smart → Sofort → Aus …), rechts = nächste
   Ladelimit-Stufe, wirkt sofort. Mit Ladestand des Autos ein Limit in % (Standard 50–100 %),
   ohne Ladestand ein Energielimit in kWh (Standard 5/10/20/30/40 kWh/voll). Stufen auf der
   Webseite einstellbar, evcc setzt das Limit beim Abstecken zurück. Tasten auf der Webseite

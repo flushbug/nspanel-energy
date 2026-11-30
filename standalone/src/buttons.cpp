@@ -1,4 +1,4 @@
-// The two hardware buttons below the display: right = next mode, left = next charge limit
+// The two hardware buttons below the display: left = next mode, right = next charge limit
 // (both cycle, swapped with cfg.swapButtons).
 // Polled from the main loop with a stable-state debounce. The relays are not used.
 #include "app.h"
@@ -50,6 +50,6 @@ void buttonsTake(int &modePresses, int &limitPresses) {
   modePresses = limitPresses = 0;
   bool l = left.update(), r = right.update();
   if (cfg.swapButtons) std::swap(l, r);
-  if (r) modePresses++;
-  if (l) limitPresses++;
+  if (l) modePresses++;
+  if (r) limitPresses++;
 }

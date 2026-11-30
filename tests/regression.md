@@ -16,8 +16,8 @@ Webseite des Panels: `http://nspanel-garage.local` (oder IP-Adresse aus dem Rout
 | [RT-05](#rt-05) | Hausakku | P2 |
 | [RT-06](#rt-06) | Fahrzeug angesteckt | P1 |
 | [RT-07](#rt-07) | Fahrzeug abgesteckt | P1 |
-| [RT-08](#rt-08) | Taste rechts: Modus weiterschalten | P1 |
-| [RT-09](#rt-09) | Taste links: Ladelimit weiterschalten | P1 |
+| [RT-08](#rt-08) | Taste links: Modus weiterschalten | P1 |
+| [RT-09](#rt-09) | Taste rechts: Ladelimit weiterschalten | P1 |
 | [RT-10](#rt-10) | Modus in evcc geändert | P2 |
 | [RT-11](#rt-11) | evcc nicht erreichbar | P2 |
 | [RT-12](#rt-12) | WLAN-Unterbrechung | P2 |
@@ -90,20 +90,20 @@ Ladestand, bleibt die rechte Spalte leer, der Name wird trotzdem angezeigt.
 vollständig (keine Reste, kein alter Ladestand).
 
 ### RT-08
-**Taste rechts: Modus weiterschalten** · P1 (ab 0.4.0)
+**Taste links: Modus weiterschalten** · P1 (ab 0.4.0)
 
 Vorbedingung: Modus *Aus*.
-1. Rechte Taste einmal drücken. 2. Noch einmal drücken. 3. Noch einmal drücken.
+1. Linke Taste einmal drücken. 2. Noch einmal drücken. 3. Noch einmal drücken.
 
 **Erwartet:** 1. Sofort *Smart* (blau), 2. *Sofort* (rot), 3. wieder *Aus* (grau). Die Anzeige
 springt nach dem Drücken **nicht** kurz auf den alten Modus zurück. evcc zeigt jeweils den
 entsprechenden Modus.
 
 ### RT-09
-**Taste links: Ladelimit weiterschalten** · P1 (ab 0.4.0)
+**Taste rechts: Ladelimit weiterschalten** · P1 (ab 0.4.0)
 
 Vorbedingung: Fahrzeug angesteckt.
-1. Linke Taste so oft drücken, bis die Stufen einmal durchlaufen sind; nach jedem Druck Panel
+1. Rechte Taste so oft drücken, bis die Stufen einmal durchlaufen sind; nach jedem Druck Panel
    (Feld *Ladelimit*) und evcc (Ladelimit des Ladepunkts) vergleichen.
 2. Am Ende das gewünschte Limit wieder einstellen.
 
@@ -159,8 +159,8 @@ gespeichert. WLAN- und evcc-Einstellungen sind unverändert.
 **Display-Timeout und Wecken per Taste** · P2
 
 1. *Display aus nach (s)* auf 30 setzen, speichern, 30 s warten.
-2. Die rechte Taste drücken.
-3. Nochmals die rechte Taste drücken. 4. Einstellung wieder auf den gewohnten Wert (0 = immer an) setzen.
+2. Die linke Taste drücken.
+3. Nochmals die linke Taste drücken. 4. Einstellung wieder auf den gewohnten Wert (0 = immer an) setzen.
 
 **Erwartet:** 1. Display geht aus. 2. Display geht an, der Modus ändert sich **nicht**.
 3. Jetzt ändert sich der Modus wie in RT-08.

@@ -95,7 +95,7 @@ Abfrageintervall (~2 s) und schwankende Leistung sind normal. Bei Zweifeln zweim
 
 Beispiele:
 - **RT-08:** evcc-Modus abfragen (muss *Aus* sein, sonst Tester fragen, ob du ihn auf `off` setzen
-  darfst). Tester drückt einmal rechts → er nennt die Anzeige; du prüfst nach 3 s
+  darfst). Tester drückt einmal links → er nennt die Anzeige; du prüfst nach 3 s
   `loadpoints[..].mode` und die Panel-Webseite. Zweimal wiederholen. Danach alten Modus wiederherstellen.
 - **T020-02:** Nach T020-01 alle 30 s die Webseite abfragen, bis *Installiert* die neue Version
   zeigt (max. 5 min); der Tester bestätigt das kurze „Update“ im Modus-Feld.

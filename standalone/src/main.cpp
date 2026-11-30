@@ -3,7 +3,7 @@
 // charge mode with the two buttons below the display. Talks directly to the evcc
 // REST API; settings, firmware and TFT upload via a local web page.
 //
-// Operation (issue #2, variant B): right button = next charge mode, left button = next
+// Operation (issue #2, variant B): left button = next charge mode, right button = next
 // charge limit step, both cycle and are sent to evcc at once (swapped with "Tasten tauschen").
 // With a display timeout set, the backlight goes off; the first press then only wakes it up.
 #include <WiFi.h>

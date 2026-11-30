@@ -125,11 +125,11 @@ static void handleRoot() {
   h += "<label>Display aus nach (s, 0 = immer an)</label><input type='number' min='0' max='3600' name='tout' value='" + String(cfg.timeoutS) + "'>";
   h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + String(cfg.maxKw, 1) + "'>";
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
-  h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Modus, rechts = Ladelimit)</label>";
+  h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Ladelimit, rechts = Modus)</label>";
   h += "<input type='checkbox' name='autoupd' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren</label></div>";
   h += "<label>Ladelimit-Stufen in % (Fahrzeug mit Ladestand), durch Komma getrennt</label><input type='text' name='lsoc' value='" + esc(cfg.limitSocSteps) + "' placeholder='50,60,70,80,90,100'>";
   h += "<label>Ladelimit-Stufen in kWh (Fahrzeug ohne Ladestand), 0 = kein Limit</label><input type='text' name='lkwh' value='" + esc(cfg.limitKwhSteps) + "' placeholder='5,10,20,30,40,0'>";
-  h += "<small>Die linke Taste schaltet in dieser Reihenfolge weiter, nach der letzten Stufe wieder zur ersten. "
+  h += "<small>Die rechte Taste schaltet in dieser Reihenfolge weiter, nach der letzten Stufe wieder zur ersten. "
        "evcc setzt das Limit beim Abstecken zurück.</small>";
   h += "<label>Modi (Haken = per Taste erreichbar), Beschriftung, evcc-Name</label><div class='row'>";
   for (int i = 0; i < MODE_COUNT; i++) {

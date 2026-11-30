@@ -1,7 +1,7 @@
 # Release-Tests v0.4.0
 
 Neu in 0.4.0 ([Feature-Request #2](https://github.com/flushbug/nspanel-energy/issues/2), Variante B):
-- **Linke Taste = Ladelimit**, rechte Taste = Modus. Beide schalten reihum weiter
+- **Linke Taste = Modus**, rechte Taste = Ladelimit. Beide schalten reihum weiter
   (Modus: Aus → Smart → Sofort → Aus …).
 - Über jeder Taste steht, was sie tut: *Ladelimit* mit dem aktuellen Wert, *Modus* mit dem Modus.
   Die Pfeile sind weg; das TFT bleibt unverändert.
@@ -34,8 +34,8 @@ Geänderte Regressionstests: [RT-08](regression.md#rt-08), [RT-09](regression.md
 1. Display nach dem Update auf 0.4.0 ansehen (Foto im Testlauf anhängen).
 2. Panel einmal neu starten und wieder ansehen.
 
-**Erwartet:** Unten links „Ladelimit“ mit dem Wert in einem grauen Feld, unten rechts „Modus“
-mit dem farbigen Modus-Feld, jeweils über der zugehörigen Taste. Keine Pfeile oder Reste davon,
+**Erwartet:** Unten links „Modus“ mit dem farbigen Modus-Feld, unten rechts „Ladelimit“ mit dem
+Wert in einem grauen Feld, jeweils über der zugehörigen Taste. Keine Pfeile oder Reste davon,
 nichts abgeschnitten, der Fahrzeugname darüber gut lesbar.
 
 ### T040-02
@@ -43,7 +43,7 @@ nichts abgeschnitten, der Fahrzeugname darüber gut lesbar.
 
 Vorbedingung: Fahrzeug mit Ladestand angesteckt (z. B. Corsa).
 1. Wert im Feld *Ladelimit* mit evcc vergleichen.
-2. Linke Taste mehrmals drücken, bis 100 % und danach wieder 50 % erscheint.
+2. Rechte Taste mehrmals drücken, bis 100 % und danach wieder 50 % erscheint.
 3. Gewünschtes Limit wieder einstellen.
 
 **Erwartet:** 1. Das Panel zeigt das in evcc wirksame Limit in % (ohne eigenes Limit das Limit
@@ -56,7 +56,7 @@ auf die nächsthöhere (90 %).
 
 Vorbedingung: Fahrzeug ohne Ladestand angesteckt (z. B. Q4 e-tron).
 1. Feld *Ladelimit* ansehen.
-2. Linke Taste mehrmals drücken: 5, 10, 20, 30, 40 kWh, voll, 5 kWh …
+2. Rechte Taste mehrmals drücken: 5, 10, 20, 30, 40 kWh, voll, 5 kWh …
 3. Wenn möglich bei 5 kWh im Modus *Sofort* laden lassen und beobachten, ob evcc nach 5 kWh stoppt.
 4. Am Ende auf „voll“ stellen.
 
@@ -66,7 +66,7 @@ dasselbe Energielimit (bei „voll“ keins). 3. evcc beendet das Laden nach der
 ### T040-04
 **Ohne Fahrzeug** · P2
 
-1. Fahrzeug abstecken, Feld *Ladelimit* ansehen. 2. Linke Taste drücken.
+1. Fahrzeug abstecken, Feld *Ladelimit* ansehen. 2. Rechte Taste drücken.
 3. Fahrzeug wieder anstecken.
 
 **Erwartet:** 1. „-“ in grauer Schrift. 2. Nichts passiert, evcc bleibt unverändert (Webseite
@@ -84,7 +84,7 @@ gesetztes Limit hat evcc beim Abstecken zurückgesetzt.
 **Stufen auf der Webseite einstellen** · P2
 
 1. Webseite → *Anzeige* → *Ladelimit-Stufen in %* auf `60,80,100` setzen, speichern.
-2. Mit einem Fahrzeug mit Ladestand die linke Taste mehrmals drücken.
+2. Mit einem Fahrzeug mit Ladestand die rechte Taste mehrmals drücken.
 3. Ungültige Eingabe testen: `abc` speichern.
 4. Standard wieder eintragen: `50,60,70,80,90,100` (und kWh `5,10,20,30,40,0`).
 
@@ -106,8 +106,8 @@ Phasen-Blitzen. Mit einem Fahrzeug mit Ladestand ist die Auto-Spalte wie bisher 
 2. Display ansehen, beide Tasten je einmal drücken.
 3. Einstellung zurücksetzen.
 
-**Erwartet:** 2. Die Beschriftungen tauschen die Seiten (links *Modus*, rechts *Ladelimit*), die
-Tasten wirken entsprechend. 3. Wieder links *Ladelimit*, rechts *Modus*.
+**Erwartet:** 2. Die Beschriftungen tauschen die Seiten (links *Ladelimit*, rechts *Modus*), die
+Tasten wirken entsprechend. 3. Wieder links *Modus*, rechts *Ladelimit*.
 
 ### T040-09
 **Zeile „Automatisch“ bei den Updates** · P3

@@ -239,7 +239,7 @@ void displayRender(const EvccState &s, const UiState &ui) {
   int ph = chg ? s.phases : 0;
   for (int i = 0; i < 3; i++) crop(*qPhase[i], i < ph ? PIC_ACTIVE : PIC_BG);
 
-  // bottom row: one card above each button (left = charge limit, right = mode; swapped with
+  // bottom row: one card above each button (left = mode, right = charge limit; swapped with
   // "Tasten tauschen"). Caption and card are drawn on solid colour and cover the arrows of
   // the background picture.
   const Box &limBox = cfg.swapButtons ? tMode : tLimit, &limCap = cfg.swapButtons ? tModeCap : tLimitCap;

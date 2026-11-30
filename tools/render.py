@@ -87,7 +87,7 @@ BAR = (90, 166, VW - 180, 16)    # charge bar x, y, w, h
 CX = BAR[0] + BAR[2] // 2        # phases + mode centred under the bar
 BOLT_Y, BOLT_K, BOLT_DX = 196, 1.6, 32
 # Bottom row, one card above each button (variant B, issue #2): caption + value box.
-# Left = charge limit, right = mode (swapped by the firmware with "Tasten tauschen").
+# Left = mode, right = charge limit (swapped by the firmware with "Tasten tauschen").
 # The cards cover the arrows of the background picture, so the TFT stays unchanged.
 CAP_Y, CARD_Y, CARD_W = 254, 278, 180
 LEFT_X, RIGHT_X = 20, 250
@@ -105,10 +105,10 @@ COMP = {
     "jCar": (BAT_R_X + 4, BAT_Y + 4, BAT_W - 8, BAT_H - 8, None, BATT_MID, None, 42),
     "tHomeSoc": (0, 220, BAT_L_X * 2 + BAT_W, 24, 0, GREY, 1, "100 %"),
     "tCarSoc": (VW - (16 * 2 + BAT_W), 220, 16 * 2 + BAT_W, 24, 0, GREY, 1, "100 %"),
-    "tLimitCap": (LEFT_X, CAP_Y, CARD_W, 24, 0, GREY, 1, "Ladelimit"),
-    "tLimit": (LEFT_X, CARD_Y, CARD_W, 40, 1, WHITE, 1, "100 kWh"),
-    "tModeCap": (RIGHT_X, CAP_Y, CARD_W, 24, 0, GREY, 1, "Modus"),
-    "tMode": (RIGHT_X, CARD_Y, CARD_W, 40, 1, WHITE, 1, "Sofort"),
+    "tLimitCap": (RIGHT_X, CAP_Y, CARD_W, 24, 0, GREY, 1, "Ladelimit"),
+    "tLimit": (RIGHT_X, CARD_Y, CARD_W, 40, 1, WHITE, 1, "100 kWh"),
+    "tModeCap": (LEFT_X, CAP_Y, CARD_W, 24, 0, GREY, 1, "Modus"),
+    "tMode": (LEFT_X, CARD_Y, CARD_W, 40, 1, WHITE, 1, "Sofort"),
     # name of the connected vehicle (evcc vehicleTitle), between phase bolts and mode box
     "tVehicle": (BAR[0], 229, BAR[2], 24, 0, GREY, 1, "Mein Elektroauto"),
 }
