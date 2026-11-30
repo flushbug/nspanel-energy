@@ -214,13 +214,14 @@ static void task(void *) {
   bool first = true;
   for (;;) {
     uint32_t now = millis();
-    bool due = cfg.autoUpdate && ((first && now > FIRST_CHECK_MS) || (!first && now - lastCheck > CHECK_EVERY_MS));
+    // checking only reads the release list; installing needs a click or the opt-in setting
+    bool due = (first && now > FIRST_CHECK_MS) || (!first && now - lastCheck > CHECK_EVERY_MS);
     if (WiFi.status() == WL_CONNECTED && !tftBusy() && (wantCheck || due)) {
       wantCheck = false;
       first = false;
       lastCheck = now;
       check();
-      if (due && updaterGet().available) wantInstall = true;   // auto update
+      if (due && cfg.autoUpdate && updaterGet().available) wantInstall = true;   // opt-in auto update
     }
     if (WiFi.status() == WL_CONNECTED && !tftBusy() && wantInstall) {
       wantInstall = false;
@@ -238,6 +239,6 @@ static void task(void *) {
 
 void updaterBegin() {
   lock = xSemaphoreCreateMutex();
-  info.status = cfg.autoUpdate ? "first check about 1 minute after start" : "automatic updates off";
+  info.status = "first check about 1 minute after start";
   xTaskCreate(task, "updater", 10240, nullptr, 1, nullptr);
 }

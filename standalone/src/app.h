@@ -41,7 +41,7 @@ struct Config {
   String limitSocSteps = "50,60,70,80,90,100";   // %, vehicles with known SoC
   String limitKwhSteps = "5,10,20,30,40,0";      // kWh, vehicles without SoC; 0 = no limit
   uint8_t brightness = 80;          // %
-  bool autoUpdate = true;           // install new GitHub releases automatically
+  bool autoUpdate = false;          // install new GitHub releases automatically (opt-in, off by default)
 };
 extern Config cfg;
 void configLoad();

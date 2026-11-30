@@ -126,7 +126,7 @@ static void handleRoot() {
   h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + String(cfg.maxKw, 1) + "'>";
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
   h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Ladelimit, rechts = Modus)</label>";
-  h += "<input type='checkbox' name='autoupd' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren</label></div>";
+  h += "<input type='checkbox' name='autoupd' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren (sonst nur per Knopf unter <i>Updates</i>)</label></div>";
   h += "<label>Ladelimit-Stufen in % (Fahrzeug mit Ladestand), durch Komma getrennt</label><input type='text' name='lsoc' value='" + esc(cfg.limitSocSteps) + "' placeholder='50,60,70,80,90,100'>";
   h += "<label>Ladelimit-Stufen in kWh (Fahrzeug ohne Ladestand), 0 = kein Limit</label><input type='text' name='lkwh' value='" + esc(cfg.limitKwhSteps) + "' placeholder='5,10,20,30,40,0'>";
   h += "<small>Die rechte Taste schaltet in dieser Reihenfolge weiter, nach der letzten Stufe wieder zur ersten. "
@@ -151,8 +151,8 @@ static void handleRoot() {
     h += "<tr><td>Installiert</td><td>" FW_VERSION "</td></tr>";
     h += "<tr><td>Neueste auf GitHub</td><td>" + esc(u.latest.isEmpty() ? String("–") : u.latest) + "</td></tr>";
     h += "<tr><td>Status</td><td>" + esc(u.status) + "</td></tr>";
-    h += String("<tr><td>Automatisch</td><td>") +
-         (cfg.autoUpdate ? "ein (alle 12 Stunden)" : "<b>aus</b> – nur von Hand") + "</td></tr>";
+    h += String("<tr><td>Installation</td><td>") +
+         (cfg.autoUpdate ? "<b>automatisch</b> (Prüfung alle 12 Stunden)" : "nur per Knopf") + "</td></tr>";
     // display TFT: compare the checksum of the release TFT with the one on the display
     String inst = tftInstalledSha();
     bool tftOffer = false;
@@ -184,7 +184,7 @@ static void handleRoot() {
       h += "<form method='post' action='/upd/tft' style='display:inline' onsubmit=\"return confirm('Das Display bleibt während der Übertragung 1–3 Minuten dunkel. Fortfahren?')\"><button>TFT von GitHub installieren</button></form>";
     h += "</p>";
     if (tftOffer && u.available) h += "<p><small>Neues Display-TFT verfügbar: erst die Firmware aktualisieren, danach hier das TFT installieren.</small></p>";
-    h += "<small>Quelle: github.com/" GITHUB_REPO_STR "/releases. Automatische Updates (nur Firmware) lassen sich oben unter <i>Anzeige</i> abschalten. "
+    h += "<small>Quelle: github.com/" GITHUB_REPO_STR "/releases. Das Panel prüft alle 12 Stunden, installiert aber nur per Knopf – außer die automatische Installation ist oben unter <i>Anzeige</i> eingeschaltet. "
          "Das Display-TFT wird nie automatisch installiert.</small></section>";
   }
 

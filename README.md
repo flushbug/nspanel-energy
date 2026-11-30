@@ -2,7 +2,7 @@
 
 Firmware für das **Sonoff NSPanel EU** (480 × 320, Nextion-Display, zwei Tasten), die Daten
 direkt von [evcc](https://evcc.io) holt und den Lademodus dort umschaltet – **ohne Home Assistant**.
-Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und automatische Updates von GitHub.
+Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und Updates von GitHub auf Knopfdruck.
 
 ![Vorschau: lädt (Smart) und ohne Auto (Aus)](out/preview_states.png)
 
@@ -50,12 +50,14 @@ Ladelimit-Stufen, Firmware-Update und TFT-Upload.
 ## Updates von GitHub
 
 Das Panel prüft etwa eine Minute nach dem Start und danach alle 12 Stunden die
-[Releases](https://github.com/flushbug/nspanel-energy/releases) und installiert eine neuere Version
-selbstständig. Während des Downloads steht im Modus-Feld „Update“, danach startet das Panel neu;
-die Einstellungen bleiben erhalten.
+[Releases](https://github.com/flushbug/nspanel-energy/releases) und zeigt eine neuere Version auf der
+Webseite unter *Updates* an. **Installiert wird nur auf Wunsch:** *Updates* → *installieren*.
+Während des Downloads steht im Modus-Feld „Update“, danach startet das Panel neu; die
+Einstellungen bleiben erhalten.
 
-- Abschalten: Webseite → *Anzeige* → „Neue Firmware von GitHub automatisch installieren“.
-- Von Hand: Webseite → *Updates* → *Jetzt prüfen* / *installieren*.
+- Wer Updates automatisch will: Webseite → *Anzeige* → „Neue Firmware von GitHub automatisch
+  installieren“ (Standard: aus; bis 0.4.0 war es an, ab 0.4.1 ist es nach dem Update aus).
+- Sofort prüfen: Webseite → *Updates* → *Jetzt prüfen*.
 - **Display-TFT:** Die Webseite zeigt unter *Updates*, ob das TFT im neuesten Release vom TFT auf
   dem Display abweicht (Vergleich der SHA-256-Prüfsumme, die das Panel bei jedem TFT-Upload mitrechnet).
   Installiert wird es nur auf Knopfdruck mit *TFT von GitHub installieren* – das Display ist dabei

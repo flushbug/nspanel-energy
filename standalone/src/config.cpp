@@ -31,7 +31,8 @@ void configLoad() {
   cfg.showHomeBatt = prefs.getBool("hbatt", d.showHomeBatt);
   cfg.swapButtons = prefs.getBool("swapbtn", d.swapButtons);
   cfg.brightness = prefs.getUChar("bright", d.brightness);
-  cfg.autoUpdate = prefs.getBool("autoupd", d.autoUpdate);
+  // "autoinst" replaces "autoupd" (default on until 0.4.0): installs only after an explicit opt-in
+  cfg.autoUpdate = prefs.getBool("autoinst", d.autoUpdate);
   cfg.limitSocSteps = prefs.getString("lsoc", d.limitSocSteps);
   cfg.limitKwhSteps = prefs.getString("lkwh", d.limitKwhSteps);
   prefs.end();
@@ -70,7 +71,8 @@ void configSave() {
   prefs.putBool("hbatt", cfg.showHomeBatt);
   prefs.putBool("swapbtn", cfg.swapButtons);
   prefs.putUChar("bright", cfg.brightness);
-  prefs.putBool("autoupd", cfg.autoUpdate);
+  prefs.putBool("autoinst", cfg.autoUpdate);
+  prefs.remove("autoupd");
   prefs.putString("lsoc", cfg.limitSocSteps);
   prefs.putString("lkwh", cfg.limitKwhSteps);
   prefs.end();
