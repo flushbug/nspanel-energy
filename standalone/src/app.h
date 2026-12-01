@@ -72,6 +72,8 @@ void evccSetMode(int mode);         // queues a mode change
 // charge limit kind for the connected vehicle: SoC in % if evcc knows its SoC, else energy in kWh
 enum LimitKind : uint8_t { LIMIT_NONE = 0, LIMIT_SOC, LIMIT_KWH };
 LimitKind limitKind(const EvccState &s);
+// whole number without padding (String(float, 0) pads to width 2: 5 -> " 5")
+inline String wholeNum(float v) { return String((long) lroundf(v)); }
 void evccSetLimit(LimitKind kind, float value);  // queues a limit change
 uint32_t evccVersion();             // increments on every new state
 String evccLastCommand();           // result of the last mode change, for the status page

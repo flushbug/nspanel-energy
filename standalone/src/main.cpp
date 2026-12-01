@@ -176,7 +176,7 @@ void loop() {
         optimisticLimit = curLimit = next;
         optimisticLimitAt = now;
         evccSetLimit(kind, next);
-        what += ", -> " + String(next, 0) + (kind == LIMIT_SOC ? " %" : " kWh");
+        what += ", -> " + wholeNum(next) + (kind == LIMIT_SOC ? " %" : " kWh");
       }
     }
     lastInput = String(now / 1000) + " s: " + what;

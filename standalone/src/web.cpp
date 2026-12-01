@@ -126,7 +126,7 @@ static void handleRoot() {
   h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + String(cfg.maxKw, 1) + "'>";
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
   h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Ladelimit, rechts = Modus)</label>";
-  h += "<input type='checkbox' name='autoupd' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren (sonst nur per Knopf unter <i>Updates</i>)</label></div>";
+  h += "<input type='checkbox' name='autoinst' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren (sonst nur per Knopf unter <i>Updates</i>)</label></div>";
   h += "<label>Ladelimit-Stufen in % (Fahrzeug mit Ladestand), durch Komma getrennt</label><input type='text' name='lsoc' value='" + esc(cfg.limitSocSteps) + "' placeholder='50,60,70,80,90,100'>";
   h += "<label>Ladelimit-Stufen in kWh (Fahrzeug ohne Ladestand), 0 = kein Limit</label><input type='text' name='lkwh' value='" + esc(cfg.limitKwhSteps) + "' placeholder='5,10,20,30,40,0'>";
   h += "<small>Die rechte Taste schaltet in dieser Reihenfolge weiter, nach der letzten Stufe wieder zur ersten. "
@@ -244,20 +244,25 @@ static void handleSave() {
   if (mk > 0) cfg.maxKw = mk;
   cfg.showHomeBatt = server.hasArg("hbatt");
   cfg.swapButtons = server.hasArg("swapbtn");
-  cfg.autoUpdate = server.hasArg("autoupd");
+  cfg.autoUpdate = server.hasArg("autoinst");
   // limit steps: keep only numbers in range, ignore an empty or invalid list
+  bool badSteps = false;
   auto steps = [&](const char *n, int lo, int hi, String &dst) {
     String in = arg(n), out;
+    if (in.isEmpty()) return;   // empty field: keep the current list
     int from = 0;
     while (from <= (int) in.length()) {
       int comma = in.indexOf(',', from);
       if (comma < 0) comma = in.length();
       String t = in.substring(from, comma);
       t.trim();
-      if (!t.isEmpty() && t.toInt() >= lo && t.toInt() <= hi) out += (out.isEmpty() ? "" : ",") + String(t.toInt());
+      bool ok = !t.isEmpty() && (t.toInt() > 0 || t == "0") && t.toInt() >= lo && t.toInt() <= hi;
+      if (ok) out += (out.isEmpty() ? "" : ",") + String(t.toInt());
+      else if (!t.isEmpty()) badSteps = true;
       from = comma + 1;
     }
     if (!out.isEmpty()) dst = out;
+    else badSteps = true;
   };
   steps("lsoc", 1, 100, cfg.limitSocSteps);
   steps("lkwh", 0, 200, cfg.limitKwhSteps);
@@ -281,7 +286,10 @@ static void handleSave() {
             "</b>. Danach http://" + esc(cfg.hostname) + ".local öffnen.");
     scheduleReboot();
   } else {
-    message("Gespeichert", "Die Einstellungen sind aktiv.", 2);
+    message("Gespeichert", badSteps ? String("Die Einstellungen sind aktiv. <b>Ungültige Ladelimit-Stufen wurden ignoriert</b> "
+                                             "(erlaubt: ganze Zahlen, % 1–100, kWh 0–200), es gilt: ") +
+                                      esc(cfg.limitSocSteps) + " % / " + esc(cfg.limitKwhSteps) + " kWh."
+                                    : String("Die Einstellungen sind aktiv."), badSteps ? 0 : 2);
   }
 }
 

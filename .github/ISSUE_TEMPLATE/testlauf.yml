@@ -56,6 +56,11 @@ body:
         - [ ] [T041-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.1.md#t041-02) Neue Version wird angezeigt, nicht installiert (P1)
         - [ ] [T041-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.1.md#t041-03) Automatische Installation einschalten (P2)
 
+        ### Release-Tests v0.4.2 (Fehlerbehebung)
+        - [ ] [T042-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.2.md#t042-01) Ladelimit 5 kWh und „voll“ (P1)
+        - [ ] [T042-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.2.md#t042-02) Hinweis bei ungültigen Stufen (P3)
+        - [ ] [T042-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.2.md#t042-03) Alter Browser-Tab schaltet Auto-Installation nicht ein (P3)
+
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)
         - [ ] [RT-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-02) PV-Leistung (P1)

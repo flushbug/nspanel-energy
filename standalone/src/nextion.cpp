@@ -247,8 +247,8 @@ void displayRender(const EvccState &s, const UiState &ui) {
   label(limCap, "Ladelimit", C_GREY, C_BLACK);
   label(modeCap, "Modus", C_GREY, C_BLACK);
   String lim = "-";   // ASCII: the en dash is not in ISO-8859-1
-  if (ui.limitKind == LIMIT_SOC && !isnan(ui.limit)) lim = String(ui.limit, 0) + " %";
-  else if (ui.limitKind == LIMIT_KWH && !isnan(ui.limit)) lim = ui.limit > 0 ? String(ui.limit, 0) + " kWh" : "voll";
+  if (ui.limitKind == LIMIT_SOC && !isnan(ui.limit)) lim = wholeNum(ui.limit) + " %";
+  else if (ui.limitKind == LIMIT_KWH && !isnan(ui.limit)) lim = ui.limit > 0 ? wholeNum(ui.limit) + " kWh" : "voll";
   label(limBox, lim, ui.limitKind == LIMIT_NONE ? C_GREY : C_WHITE, C_TRACK);
 
   static const uint16_t colours[] = {C_OFF, C_SMART, C_NOW};

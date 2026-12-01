@@ -213,7 +213,7 @@ static void task(void *) {
     LimitKind k = pendingLimitKind;
     if (k != LIMIT_NONE) {
       pendingLimitKind = LIMIT_NONE;
-      postLoadpoint(String(k == LIMIT_SOC ? "limitsoc/" : "limitenergy/") + String((float) pendingLimit, 0));
+      postLoadpoint(String(k == LIMIT_SOC ? "limitsoc/" : "limitenergy/") + wholeNum(pendingLimit));
       lastPoll = 0;
     }
     if (lastPoll == 0 || millis() - lastPoll >= cfg.pollMs) {
