@@ -4,13 +4,16 @@ Firmware für das **Sonoff NSPanel EU** (480 × 320, Nextion-Display, zwei Taste
 direkt von [evcc](https://evcc.io) holt und den Lademodus dort umschaltet – **ohne Home Assistant**.
 Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und Updates von GitHub auf Knopfdruck.
 
-![Vorschau: lädt (Smart) und ohne Auto (Aus)](out/preview_states.png)
+![Vorschau: lädt mit Ladestand (Smart) und mit kWh-Limit ohne Ladestand (Sofort)](out/preview_states.png)
 
-- Oben PV-Leistung (gelb), darunter Ladeleistung (grün, grau wenn nicht geladen wird)
+- Oben PV-Leistung (gelb), darunter Ladeleistung (grün, grau wenn nicht geladen wird); ganze kW,
+  unter 1 kW mit einer Nachkommastelle (0,4 kW)
 - Ladebalken: Ladeleistung im Verhältnis zum einstellbaren Vollausschlag (Standard 22 kW)
 - Links Hausakku, rechts Auto-Akku mit Prozentwert; Farbe < 20 % rot, < 50 % gelb, sonst grün
 - Auto-Spalte nur, solange evcc einen Ladestand meldet (nicht bei Fahrzeugen ohne Anbindung,
-  evcc-Merkmal `Offline`, die immer 0 % melden); der Name des angesteckten Autos
+  evcc-Merkmal `Offline`, die immer 0 % melden). Ist bei so einem Fahrzeug ein Ladelimit in kWh
+  gesetzt, zeigt die Spalte stattdessen den Fortschritt: grüner Balken = geladene Energie ÷ Limit,
+  darunter die geladene Energie (abgerundet, z. B. „3 kWh“). Der Name des angesteckten Autos
   (evcc `vehicleTitle`) steht unter den Phasen-Blitzen
 - Hausakku abschaltbar oder automatisch ausgeblendet, wenn evcc keinen meldet
 - Phasen-Blitze: gefüllt = aktive Phasen beim Laden

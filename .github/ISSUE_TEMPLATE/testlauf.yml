@@ -61,6 +61,12 @@ body:
         - [ ] [T042-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.2.md#t042-02) Hinweis bei ungültigen Stufen (P3)
         - [ ] [T042-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.4.2.md#t042-03) Alter Browser-Tab schaltet Auto-Installation nicht ein (P3)
 
+        ### Release-Tests v0.5.0 (kWh-Fortschritt, ganze kW)
+        - [ ] [T050-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-01) Fortschritt beim Laden mit kWh-Limit (P1)
+        - [ ] [T050-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-02) Spalte verschwindet ohne Limit und beim Abstecken (P2)
+        - [ ] [T050-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-03) Leistung in ganzen kW (P2)
+        - [ ] [T050-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-04) Webseite: Letzte Taste und Ladelimit (P3)
+
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)
         - [ ] [RT-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-02) PV-Leistung (P1)

@@ -63,6 +63,7 @@ struct EvccState {
   int mode = -1;                    // Mode index or -1 = unknown
   float limitSoc = NAN;             // evcc effectiveLimitSoc (%)
   float limitKwh = NAN;             // evcc limitEnergy (kWh), 0 = none
+  float chargedWh = NAN;            // evcc chargedEnergy (Wh) of the current session
   String error;                     // last error message, empty if ok
   uint32_t updatedAt = 0;
 };
@@ -74,6 +75,9 @@ enum LimitKind : uint8_t { LIMIT_NONE = 0, LIMIT_SOC, LIMIT_KWH };
 LimitKind limitKind(const EvccState &s);
 // whole number without padding (String(float, 0) pads to width 2: 5 -> " 5")
 inline String wholeNum(float v) { return String((long) lroundf(v)); }
+// kW / kWh for people: whole numbers, one decimal below 1 ("4", "0,4", "0").
+// down = round down (charged energy: the limit only shows once it is really reached).
+String compactNum(float v, bool down = false);
 void evccSetLimit(LimitKind kind, float value);  // queues a limit change
 uint32_t evccVersion();             // increments on every new state
 String evccLastCommand();           // result of the last mode change, for the status page

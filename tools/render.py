@@ -104,7 +104,8 @@ COMP = {
     "jHome": (BAT_L_X + 4, BAT_Y + 4, BAT_W - 8, BAT_H - 8, None, BATT_HIGH, None, 65),
     "jCar": (BAT_R_X + 4, BAT_Y + 4, BAT_W - 8, BAT_H - 8, None, BATT_MID, None, 42),
     "tHomeSoc": (0, 220, BAT_L_X * 2 + BAT_W, 24, 0, GREY, 1, "100 %"),
-    "tCarSoc": (VW - (16 * 2 + BAT_W), 220, 16 * 2 + BAT_W, 24, 0, GREY, 1, "100 %"),
+    # 8 px wider than the car column (reaches left of it) for "0,9 kWh" (#6); cleared separately
+    "tCarSoc": (VW - (16 * 2 + BAT_W) - 8, 220, 16 * 2 + BAT_W + 8, 24, 0, GREY, 1, "0,9 kWh"),
     "tLimitCap": (RIGHT_X, CAP_Y, CARD_W, 24, 0, GREY, 1, "Ladelimit"),
     "tLimit": (RIGHT_X, CARD_Y, CARD_W, 40, 1, WHITE, 1, "100 kWh"),
     "tModeCap": (LEFT_X, CAP_Y, CARD_W, 24, 0, GREY, 1, "Modus"),
@@ -246,7 +247,9 @@ def render_preview(state):
         x, y, w, h = CROPS[name]
         img.paste((act if lit else bg).crop((x, y, x + w, y + h)), (x, y))
 
-    def kw(w): return ("%.1f kW" % (w / 1000)).replace(".", ",")
+    def kw(w):   # whole kW; below 1 kW one decimal (0,4 kW)
+        v = round(w / 100) / 10
+        return ("%.1f kW" % v).replace(".", ",") if v < 1 else "%d kW" % round(w / 1000)
     text("tPv", kw(state["pv"]))
     text("tCharge", kw(state["charge"]), None if state["charging"] else GREY)
     crop("qBox", state["charging"])
@@ -260,7 +263,16 @@ def render_preview(state):
     else:
         vfill("jHome", state["batt_soc"])
         text("tHomeSoc", "%d %%" % state["batt_soc"])
-    if state["car_soc"] is None:
+    if state["car_soc"] is None and state.get("limit_kwh"):
+        # #6: no SoC but a kWh limit -> battery = charged / limit in green, text = charged kWh
+        e, lim = state["charged_kwh"], state["limit_kwh"]
+        x, y, w, h = COMP["jCar"][:4]
+        f = int(h * min(e / lim, 1) + 0.5)
+        if f:
+            d.rectangle([x, y + h - f, x + w - 1, y + h - 1], fill=BATT_HIGH)
+        t = (("%.1f" % (int(e * 10) / 10)).replace(".", ",") if e < 1 else "%d" % int(e)) + " kWh"
+        text("tCarSoc", t)
+    elif state["car_soc"] is None:
         x, y, w, h = CAR_COL
         d.rectangle([x, y, x + w - 1, y + h - 1], fill=BLACK)
     else:
@@ -409,9 +421,9 @@ if __name__ == "__main__":
                                limit="80 %", limit_set=True))
     prev.save(OUT / "preview.png")
     prev.resize((W * 2, H * 2), Image.NEAREST).save(OUT / "preview_2x.png")
-    idle = render_preview(dict(pv=2300, charge=0, max_kw=22, charging=False, phases=0,
-                               batt_soc=88, car_soc=None, mode=0, vehicle="Q4 e-tron",
-                               limit="20 kWh", limit_set=True))
+    idle = render_preview(dict(pv=2300, charge=4200, max_kw=11, charging=True, phases=1,
+                               batt_soc=88, car_soc=None, mode=2, vehicle="Corsa",
+                               limit="10 kWh", limit_set=True, limit_kwh=10, charged_kwh=3.4))
     states = Image.new("RGB", (W * 2 + 16, H), (40, 40, 40))   # README image: charging | no car
     states.paste(prev, (0, 0))
     states.paste(idle, (W + 16, 0))

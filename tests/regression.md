@@ -42,8 +42,8 @@ Webseite des Panels: `http://nspanel-garage.local` (oder IP-Adresse aus dem Rout
 
 1. PV-Leistung oben auf dem Panel mit der Anzeige in evcc vergleichen, zweimal im Abstand von einigen Minuten.
 
-**Erwartet:** Wert in kW mit einer Nachkommastelle, gelb; entspricht evcc (Abweichung nur durch
-die Abfrage alle ~2 s). Nachts bzw. ohne Erzeugung 0,0 kW.
+**Erwartet:** Wert in ganzen kW (unter 1 kW mit einer Nachkommastelle, z. B. 0,4 kW), gelb;
+entspricht evcc gerundet (Abweichung nur durch die Abfrage alle ~2 s). Nachts bzw. ohne Erzeugung 0 kW.
 
 ### RT-03
 **Ladeleistung und Ladebalken** · P1
@@ -54,7 +54,7 @@ Vorbedingung: Fahrzeug angesteckt, ein Ladevorgang ist möglich.
 
 **Erwartet:** 1. Ladeleistung grün, entspricht evcc; Wallbox-Symbol grün; der grüne Balken ist
 ungefähr so lang wie Ladeleistung ÷ Vollausschlag (Standard 22 kW, also halb voll bei 11 kW).
-2. Ladeleistung grau mit 0,0 kW, Balken leer, Wallbox-Symbol grau.
+2. Ladeleistung grau mit 0 kW, Balken leer, Wallbox-Symbol grau.
 
 ### RT-04
 **Phasen-Anzeige** · P2

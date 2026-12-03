@@ -69,7 +69,12 @@ small{color:var(--mut)}table{width:100%;font-size:14px}td:last-child{text-align:
 
 static String fmt(float v, const char *unit, float div = 1.0f, int dec = 1) {
   if (isnan(v)) return "–";
-  return String(v / div, dec) + " " + unit;
+  char b[24];   // not String(float, dec): it pads to width dec + 2 (" 5")
+  snprintf(b, sizeof b, "%.*f %s", dec, v / div, unit);
+  return b;
+}
+static String kwStr(float v, const char *unit, float div = 1000.0f) {
+  return isnan(v) ? String("–") : compactNum(v / div) + " " + unit;
 }
 
 static String checked(bool b) { return b ? " checked" : ""; }
@@ -87,13 +92,13 @@ static void handleRoot() {
   if (setup_) h += "<tr><td>evcc</td><td>Einrichtung – erst WLAN speichern</td></tr>";
   else h += "<tr><td>evcc</td><td class='" + String(s.valid ? "ok'>verbunden" : "err'>" + esc(s.error)) + "</td></tr>";
   if (s.valid) {
-    h += "<tr><td>PV-Leistung</td><td>" + fmt(s.pvW, "kW", 1000) + "</td></tr>";
-    h += "<tr><td>Ladeleistung</td><td>" + fmt(s.chargeW, "kW", 1000) + "</td></tr>";
+    h += "<tr><td>PV-Leistung</td><td>" + kwStr(s.pvW, "kW") + "</td></tr>";
+    h += "<tr><td>Ladeleistung</td><td>" + kwStr(s.chargeW, "kW") + "</td></tr>";
     h += "<tr><td>Modus</td><td>" + String(s.mode >= 0 ? cfg.modeApi[s.mode].c_str() : "?") + "</td></tr>";
     h += "<tr><td>Fahrzeug</td><td>" + (s.connected ? esc(s.vehicle.isEmpty() ? String("unbekannt") : s.vehicle) + ", " + fmt(s.carSoc, "%", 1, 0) : String("nicht angesteckt")) + "</td></tr>";
     LimitKind lk = limitKind(s);
     h += "<tr><td>Ladelimit</td><td>" + String(lk == LIMIT_SOC ? fmt(s.limitSoc, "%", 1, 0)
-                                               : lk == LIMIT_KWH ? (s.limitKwh > 0 ? fmt(s.limitKwh, "kWh", 1, 0) : String("keins (voll)"))
+                                               : lk == LIMIT_KWH ? (s.limitKwh > 0 ? fmt(s.limitKwh, "kWh", 1, 0) + ", geladen " + compactNum(s.chargedWh / 1000.0f, true) + " kWh" : String("keins (voll)"))
                                                : String("–")) + "</td></tr>";
     h += "<tr><td>Hausakku</td><td>" + fmt(s.battSoc, "%", 1, 0) + "</td></tr>";
   }

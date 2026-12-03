@@ -98,6 +98,8 @@ gesetztes Limit hat evcc beim Abstecken zurückgesetzt.
 
 **Erwartet:** Rechts keine Auto-Batterie und kein „0 %“, der Fahrzeugname steht unter den
 Phasen-Blitzen. Mit einem Fahrzeug mit Ladestand ist die Auto-Spalte wie bisher da.
+(Ab 0.5.0: mit gesetztem kWh-Limit erscheint die Spalte als Fortschritt, siehe
+[T050-01](release-0.5.0.md#t050-01). Ohne Limit gilt dieser Test weiter.)
 
 ### T040-08
 **Tasten tauschen** · P3

@@ -44,6 +44,21 @@ void evccSetLimit(LimitKind kind, float value) {
   pendingLimitKind = kind;
 }
 
+String compactNum(float v, bool down) {
+  if (isnan(v)) return "-";
+  float a = fabsf(v);
+  if (a < 0.05f) return "0";
+  char b[16];
+  if (a < 0.95f || (down && a < 1.0f)) {
+    float t = down ? floorf(a * 10.0f) / 10.0f : roundf(a * 10.0f) / 10.0f;
+    snprintf(b, sizeof b, "%s%.1f", v < 0 ? "-" : "", t);
+  } else {
+    snprintf(b, sizeof b, "%s%ld", v < 0 ? "-" : "", (long) (down ? floorf(a) : roundf(a)));
+  }
+  for (char *p = b; *p; p++) if (*p == '.') *p = ',';
+  return b;
+}
+
 LimitKind limitKind(const EvccState &s) {
   if (!s.valid || !s.connected) return LIMIT_NONE;
   return isnan(s.carSoc) ? LIMIT_KWH : LIMIT_SOC;
@@ -124,7 +139,7 @@ static void poll() {
           f["battery"]["power"] = true;
           JsonObject lp = f["loadpoints"].add<JsonObject>();
           for (const char *k : {"chargePower", "charging", "connected", "mode", "phasesActive", "vehicleSoc",
-                                "vehicleTitle", "vehicleName", "effectiveLimitSoc", "limitEnergy"})
+                                "vehicleTitle", "vehicleName", "effectiveLimitSoc", "limitEnergy", "chargedEnergy"})
             lp[k] = true;
           f["vehicles"]["*"]["features"] = true;  // "Offline" = vehicle without API, no SoC
         }
@@ -163,6 +178,7 @@ static void poll() {
                   if (strcmp(ft | "", "Offline") == 0) next.carSoc = NAN;
               next.limitSoc = num(lp["effectiveLimitSoc"]);
               next.limitKwh = num(lp["limitEnergy"]);
+              next.chargedWh = num(lp["chargedEnergy"]);
             }
             next.mode = modeIndex(lp["mode"]);
             next.valid = true;

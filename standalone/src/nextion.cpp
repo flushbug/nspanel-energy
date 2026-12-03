@@ -162,10 +162,7 @@ static void crop(const Box &b, int pic) {
 
 static String kw(float w) {
   if (isnan(w)) return "- kW";
-  char b[16];
-  snprintf(b, sizeof b, "%.1f kW", fabsf(w) < 50 ? 0.0f : w / 1000.0f);
-  for (char *p = b; *p; p++) if (*p == '.') *p = ',';
-  return b;
+  return compactNum(w / 1000.0f) + " kW";   // "4 kW", below 1 kW "0,4 kW" (#6)
 }
 
 static String pct(float v) {
@@ -221,17 +218,27 @@ void displayRender(const EvccState &s, const UiState &ui) {
     vbar(jHome, s.battSoc / 100.0f, battColour(s.battSoc), C_BLACK);
     text(tHomeSoc, pct(s.battSoc), C_GREY);
   }
-  // car column (battery, icon, %) only while a vehicle SoC is known (NAN without a car)
-  bool car = !isnan(s.carSoc);
-  if (changed(qCarCol, car ? "1" : "0")) {
+  // car column (battery, icon, text):
+  //  - vehicle SoC known: battery = SoC, text "42 %"
+  //  - no SoC but a kWh limit (#6): battery = charged energy / limit in green, text "3 kWh"
+  //  - otherwise blank
+  bool socCol = !isnan(s.carSoc);
+  bool kwhCol = !socCol && ui.limitKind == LIMIT_KWH && ui.limit > 0;
+  bool car = socCol || kwhCol;
+  if (changed(qCarCol, socCol ? "soc" : kwhCol ? "kwh" : "0")) {
     drawn.erase(key(jCar));
     drawn.erase(key(tCarSoc));
     if (car) sendf("picq %d,%d,%d,%d,%d", qCarCol.x, qCarCol.y, qCarCol.w, qCarCol.h, PIC_BG);
     else sendf("fill %d,%d,%d,%d,%u", qCarCol.x, qCarCol.y, qCarCol.w, qCarCol.h, C_BLACK);
+    if (!car) text(tCarSoc, "", C_GREY);   // the text box reaches left of the column
   }
-  if (car) {
+  if (socCol) {
     vbar(jCar, s.carSoc / 100.0f, battColour(s.carSoc), C_BLACK);
     text(tCarSoc, pct(s.carSoc), C_GREY);
+  } else if (kwhCol) {
+    float kwh = isnan(s.chargedWh) ? 0.0f : s.chargedWh / 1000.0f;
+    vbar(jCar, constrain(kwh / ui.limit, 0.0f, 1.0f), C_BATT_HIGH, C_BLACK);
+    text(tCarSoc, compactNum(kwh, true) + " kWh", C_GREY);
   }
 
   textBold(tVehicle, s.vehicle, C_GREY);   // empty string clears the area

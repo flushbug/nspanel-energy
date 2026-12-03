@@ -24,7 +24,7 @@ static const Box jCharge{90, 166, 260, 16, -1, 0};
 static const Box jHome{20, 26, 36, 150, -1, 0};
 static const Box jCar{384, 26, 36, 150, -1, 0};
 static const Box tHomeSoc{0, 220, 76, 24, 0, 1};
-static const Box tCarSoc{364, 220, 76, 24, 0, 1};
+static const Box tCarSoc{356, 220, 84, 24, 0, 1};
 static const Box tLimitCap{250, 254, 180, 24, 0, 1};
 static const Box tLimit{250, 278, 180, 40, 1, 1};
 static const Box tModeCap{20, 254, 180, 24, 0, 1};

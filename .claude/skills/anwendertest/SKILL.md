@@ -77,7 +77,7 @@ Aktionen am Panel (nur nach Ja des Testers): `POST /upd/check` (Update prüfen),
 `POST /upd/install` (Firmware von GitHub), `POST /upd/tft` (TFT von GitHub), `POST /reboot`,
 Firmware von Hand: `curl -u admin:<pw> -F "fw=@nspanel-garage-<v>-ota.bin" http://<panel>/update`
 (Datei vorher mit `gh release download v<v> --repo flushbug/nspanel-energy --pattern "*-ota.bin"`).
-Ladelimit lesen: `loadpoints[..].effectiveLimitSoc` (%), `limitEnergy` (kWh, 0 = keins); ob kWh gilt, zeigt `vehicles[<vehicleName>].features` mit `Offline`. Ladelimit ändern (T040-05, nur nach Ja, alten Wert merken und wiederherstellen): `POST <evcc>/api/loadpoints/<lp>/limitsoc/<%>` bzw. `/limitenergy/<kWh>`.
+Ladelimit lesen: `loadpoints[..].effectiveLimitSoc` (%), `limitEnergy` (kWh, 0 = keins), geladene Energie `chargedEnergy` (Wh); ob kWh gilt, zeigt `vehicles[<vehicleName>].features` mit `Offline`. Ladelimit ändern (T040-05, nur nach Ja, alten Wert merken und wiederherstellen): `POST <evcc>/api/loadpoints/<lp>/limitsoc/<%>` bzw. `/limitenergy/<kWh>`.
 Lademodus in evcc (RT-10): `curl -X POST <evcc>/api/loadpoints/<lp>/mode/<off|pv|minpv|now>`
 (je nach evcc-Version auch `smart`; bei Login-Pflicht mit Token des Testers) – vorher alten Modus merken.
 
@@ -88,9 +88,9 @@ Abfrageintervall (~2 s) und schwankende Leistung sind normal. Bei Zweifeln zweim
 
 | Art | Testfälle | Vorgehen |
 |---|---|---|
-| automatisch | RT-13, T020-03, T030-01, T030-03, T040-09 | selbst abfragen und bewerten, Ergebnis dem Tester kurz nennen |
-| halbautomatisch | RT-02, RT-03, RT-04, RT-05, RT-06, RT-07, RT-10, RT-11, T020-01, T020-02, T030-02, T030-05, T030-06, T040-02, T040-03, T040-04, T040-05, T040-07 | Werte selbst prüfen; der Tester liest das Display ab bzw. macht den physischen Schritt (oder du führst die Aktion nach seinem Ja aus) |
-| manuell angeleitet | RT-01, RT-08, RT-09, RT-12, RT-14, RT-15, RT-16, T020-04, T020-05, T020-06, T040-01, T040-06, T040-08 | Schritt für Schritt anleiten, Beobachtung bzw. Foto erfragen, Webseite/evcc zur Kontrolle abfragen |
+| automatisch | RT-13, T020-03, T030-01, T030-03, T040-09, T041-01, T050-04 | selbst abfragen und bewerten, Ergebnis dem Tester kurz nennen |
+| halbautomatisch | RT-02, RT-03, RT-04, RT-05, RT-06, RT-07, RT-10, RT-11, T020-01, T020-02, T030-02, T030-05, T030-06, T040-02, T040-03, T040-04, T040-05, T040-07, T042-01, T050-01, T050-02, T050-03 | Werte selbst prüfen; der Tester liest das Display ab bzw. macht den physischen Schritt (oder du führst die Aktion nach seinem Ja aus) |
+| manuell angeleitet | RT-01, RT-08, RT-09, RT-12, RT-14, RT-15, RT-16, T020-04, T020-05, T020-06, T040-01, T040-06, T040-08, T041-03, T042-02, T042-03 | Schritt für Schritt anleiten, Beobachtung bzw. Foto erfragen, Webseite/evcc zur Kontrolle abfragen |
 | Langzeit | RT-17, T030-04 | Start notieren; nach 48 h Tester fragen, Webseite und evcc prüfen |
 
 Beispiele:
