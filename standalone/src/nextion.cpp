@@ -162,7 +162,7 @@ static void crop(const Box &b, int pic) {
 
 static String kw(float w) {
   if (isnan(w)) return "- kW";
-  return compactNum(w / 1000.0f) + " kW";   // "4 kW", below 1 kW "0,4 kW" (#6)
+  return kwNum(w) + " kW";   // "4,2 kW", or "4 kW" / "0,4 kW" without decimals (setting)
 }
 
 static String pct(float v) {

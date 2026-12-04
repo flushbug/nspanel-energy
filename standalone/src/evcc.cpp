@@ -59,6 +59,15 @@ String compactNum(float v, bool down) {
   return b;
 }
 
+String kwNum(float watts) {
+  if (isnan(watts)) return "-";
+  if (!cfg.powerDecimal) return compactNum(watts / 1000.0f);
+  char b[16];
+  snprintf(b, sizeof b, "%.1f", fabsf(watts) < 50 ? 0.0f : watts / 1000.0f);
+  for (char *p = b; *p; p++) if (*p == '.') *p = ',';
+  return b;
+}
+
 LimitKind limitKind(const EvccState &s) {
   if (!s.valid || !s.connected) return LIMIT_NONE;
   return isnan(s.carSoc) ? LIMIT_KWH : LIMIT_SOC;

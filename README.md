@@ -6,8 +6,9 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und Updates vo
 
 ![Vorschau: lädt mit Ladestand (Smart) und mit kWh-Limit ohne Ladestand (Sofort)](out/preview_states.png)
 
-- Oben PV-Leistung (gelb), darunter Ladeleistung (grün, grau wenn nicht geladen wird); ganze kW,
-  unter 1 kW mit einer Nachkommastelle (0,4 kW)
+- Oben PV-Leistung (gelb), darunter Ladeleistung (grün, grau wenn nicht geladen wird), mit einer
+  Nachkommastelle (4,2 kW). Abschaltbar auf der Webseite: dann ganze kW, unter 1 kW mit einer
+  Nachkommastelle (0,4 kW)
 - Ladebalken: Ladeleistung im Verhältnis zum einstellbaren Vollausschlag (Standard 22 kW)
 - Links Hausakku, rechts Auto-Akku mit Prozentwert; Farbe < 20 % rot, < 50 % gelb, sonst grün
 - Auto-Spalte nur, solange evcc einen Ladestand meldet (nicht bei Fahrzeugen ohne Anbindung,

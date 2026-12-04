@@ -247,9 +247,11 @@ def render_preview(state):
         x, y, w, h = CROPS[name]
         img.paste((act if lit else bg).crop((x, y, x + w, y + h)), (x, y))
 
-    def kw(w):   # whole kW; below 1 kW one decimal (0,4 kW)
+    def kw(w):   # default: one decimal; setting off: whole kW, below 1 kW one decimal
         v = round(w / 100) / 10
-        return ("%.1f kW" % v).replace(".", ",") if v < 1 else "%d kW" % round(w / 1000)
+        if state.get("power_decimal", True) or v < 1:
+            return ("%.1f kW" % v).replace(".", ",")
+        return "%d kW" % round(w / 1000)
     text("tPv", kw(state["pv"]))
     text("tCharge", kw(state["charge"]), None if state["charging"] else GREY)
     crop("qBox", state["charging"])

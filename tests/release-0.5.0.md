@@ -7,7 +7,8 @@ Neu in 0.5.0:
   `limitEnergy`) und darunter die geladene Energie, abgerundet („3 kWh“, unter 1 kWh „0,6 kWh“).
   Ohne Limit („voll“) bleibt die Spalte leer wie bisher.
 - **Ganze kW:** PV- und Ladeleistung ohne Nachkommastelle („4 kW“), unter 1 kW mit einer („0,4 kW“).
-  Gilt auch auf der Webseite.
+  Gilt auch auf der Webseite. (Ab 0.5.1 nur noch, wenn „Leistung mit Nachkommastelle“ aus ist,
+  siehe [release-0.5.1.md](release-0.5.1.md).)
 - Webseite: „Letzte Taste“ zeigt bei „voll“ jetzt „voll“ statt „0 kWh“; Statuszeile *Ladelimit* ohne
   Leerzeichen vor einstelligen Werten, mit geladener Energie.
 

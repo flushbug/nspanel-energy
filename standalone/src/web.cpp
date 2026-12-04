@@ -73,9 +73,7 @@ static String fmt(float v, const char *unit, float div = 1.0f, int dec = 1) {
   snprintf(b, sizeof b, "%.*f %s", dec, v / div, unit);
   return b;
 }
-static String kwStr(float v, const char *unit, float div = 1000.0f) {
-  return isnan(v) ? String("–") : compactNum(v / div) + " " + unit;
-}
+static String kwStr(float watts) { return isnan(watts) ? String("–") : kwNum(watts) + " kW"; }
 
 static String checked(bool b) { return b ? " checked" : ""; }
 
@@ -92,8 +90,8 @@ static void handleRoot() {
   if (setup_) h += "<tr><td>evcc</td><td>Einrichtung – erst WLAN speichern</td></tr>";
   else h += "<tr><td>evcc</td><td class='" + String(s.valid ? "ok'>verbunden" : "err'>" + esc(s.error)) + "</td></tr>";
   if (s.valid) {
-    h += "<tr><td>PV-Leistung</td><td>" + kwStr(s.pvW, "kW") + "</td></tr>";
-    h += "<tr><td>Ladeleistung</td><td>" + kwStr(s.chargeW, "kW") + "</td></tr>";
+    h += "<tr><td>PV-Leistung</td><td>" + kwStr(s.pvW) + "</td></tr>";
+    h += "<tr><td>Ladeleistung</td><td>" + kwStr(s.chargeW) + "</td></tr>";
     h += "<tr><td>Modus</td><td>" + String(s.mode >= 0 ? cfg.modeApi[s.mode].c_str() : "?") + "</td></tr>";
     h += "<tr><td>Fahrzeug</td><td>" + (s.connected ? esc(s.vehicle.isEmpty() ? String("unbekannt") : s.vehicle) + ", " + fmt(s.carSoc, "%", 1, 0) : String("nicht angesteckt")) + "</td></tr>";
     LimitKind lk = limitKind(s);
@@ -130,6 +128,7 @@ static void handleRoot() {
   h += "<label>Display aus nach (s, 0 = immer an)</label><input type='number' min='0' max='3600' name='tout' value='" + String(cfg.timeoutS) + "'>";
   h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + String(cfg.maxKw, 1) + "'>";
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
+  h += "<input type='checkbox' name='pdec' value='1' id='pd'" + checked(cfg.powerDecimal) + "><label for='pd'>Leistung mit Nachkommastelle (4,2 kW; aus: 4 kW, unter 1 kW 0,4 kW)</label><br>";
   h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Ladelimit, rechts = Modus)</label>";
   h += "<input type='checkbox' name='autoinst' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren (sonst nur per Knopf unter <i>Updates</i>)</label></div>";
   h += "<label>Ladelimit-Stufen in % (Fahrzeug mit Ladestand), durch Komma getrennt</label><input type='text' name='lsoc' value='" + esc(cfg.limitSocSteps) + "' placeholder='50,60,70,80,90,100'>";
@@ -249,6 +248,7 @@ static void handleSave() {
   if (mk > 0) cfg.maxKw = mk;
   cfg.showHomeBatt = server.hasArg("hbatt");
   cfg.swapButtons = server.hasArg("swapbtn");
+  cfg.powerDecimal = server.hasArg("pdec");
   cfg.autoUpdate = server.hasArg("autoinst");
   // limit steps: keep only numbers in range, ignore an empty or invalid list
   bool badSteps = false;

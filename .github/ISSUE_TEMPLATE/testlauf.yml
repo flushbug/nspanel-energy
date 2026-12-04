@@ -64,8 +64,12 @@ body:
         ### Release-Tests v0.5.0 (kWh-Fortschritt, ganze kW)
         - [ ] [T050-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-01) Fortschritt beim Laden mit kWh-Limit (P1)
         - [ ] [T050-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-02) Spalte verschwindet ohne Limit und beim Abstecken (P2)
-        - [ ] [T050-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-03) Leistung in ganzen kW (P2)
+        - [ ] [T050-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-03) Leistung in ganzen kW (P2) – ab 0.5.1 nur mit abgeschalteter Nachkommastelle
         - [ ] [T050-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.0.md#t050-04) Webseite: Letzte Taste und Ladelimit (P3)
+
+        ### Release-Tests v0.5.1 (Nachkommastelle einstellbar)
+        - [ ] [T051-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.1.md#t051-01) Standard: Leistung mit Nachkommastelle (P1)
+        - [ ] [T051-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.1.md#t051-02) Nachkommastelle abschalten (P2)
 
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)

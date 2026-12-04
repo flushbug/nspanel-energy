@@ -30,6 +30,7 @@ void configLoad() {
   }
   cfg.showHomeBatt = prefs.getBool("hbatt", d.showHomeBatt);
   cfg.swapButtons = prefs.getBool("swapbtn", d.swapButtons);
+  cfg.powerDecimal = prefs.getBool("pdec", d.powerDecimal);
   cfg.brightness = prefs.getUChar("bright", d.brightness);
   // "autoinst" replaces "autoupd" (default on until 0.4.0): installs only after an explicit opt-in
   cfg.autoUpdate = prefs.getBool("autoinst", d.autoUpdate);
@@ -70,6 +71,7 @@ void configSave() {
   }
   prefs.putBool("hbatt", cfg.showHomeBatt);
   prefs.putBool("swapbtn", cfg.swapButtons);
+  prefs.putBool("pdec", cfg.powerDecimal);
   prefs.putUChar("bright", cfg.brightness);
   prefs.putBool("autoinst", cfg.autoUpdate);
   prefs.remove("autoupd");

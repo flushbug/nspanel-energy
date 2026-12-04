@@ -36,6 +36,7 @@ struct Config {
   // evcc mode names; current evcc: off / smart / now (older versions: off / pv / now, plus minpv)
   String modeApi[MODE_COUNT] = {"off", "smart", "now"};
   bool showHomeBatt = true;         // false = no home battery: left column stays empty
+  bool powerDecimal = true;         // kW with one decimal ("4,2 kW"); off: whole kW, below 1 kW one decimal
   bool swapButtons = false;         // false: left = mode, right = charge limit; true: swapped
   // charge limit steps of the limit button, cycled in this order (issue #2)
   String limitSocSteps = "50,60,70,80,90,100";   // %, vehicles with known SoC
@@ -78,6 +79,8 @@ inline String wholeNum(float v) { return String((long) lroundf(v)); }
 // kW / kWh for people: whole numbers, one decimal below 1 ("4", "0,4", "0").
 // down = round down (charged energy: the limit only shows once it is really reached).
 String compactNum(float v, bool down = false);
+// power in kW for display and web, following cfg.powerDecimal ("4,2" or "4"; "-" for NAN)
+String kwNum(float watts);
 void evccSetLimit(LimitKind kind, float value);  // queues a limit change
 uint32_t evccVersion();             // increments on every new state
 String evccLastCommand();           // result of the last mode change, for the status page
