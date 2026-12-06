@@ -133,6 +133,12 @@ static void handleRoot() {
   h += "<label>Helligkeit (%)</label><input type='number' min='5' max='100' name='bright' value='" + String(cfg.brightness) + "'>";
   h += "<label>Display aus nach (s, 0 = immer an)</label><input type='number' min='0' max='3600' name='tout' value='" + String(cfg.timeoutS) + "'>";
   h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + num1(cfg.maxKw) + "'>";
+  {
+    static const char *opt[] = {"aus", "immer", "automatisch"};
+    h += "<label>Spezial-Design</label><select name='sdes'>";
+    for (int i : {2, 1, 0}) h += String("<option value='") + i + "'" + (cfg.season == i ? " selected" : "") + ">" + opt[i] + "</option>";
+    h += "</select>";
+  }
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
   h += "<input type='checkbox' name='pdec' value='1' id='pd'" + checked(cfg.powerDecimal) + "><label for='pd'>Leistung mit Nachkommastelle (4,2 kW; aus: 4 kW, unter 1 kW 0,4 kW)</label>";
   h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Ladelimit, rechts = Modus)</label>";
@@ -256,6 +262,7 @@ static void handleSave() {
   cfg.swapButtons = server.hasArg("swapbtn");
   cfg.powerDecimal = server.hasArg("pdec");
   cfg.autoUpdate = server.hasArg("autoinst");
+  if (server.hasArg("sdes")) cfg.season = constrain(arg("sdes").toInt(), 0, 2);
   // limit steps: keep only numbers in range, ignore an empty or invalid list
   bool badSteps = false;
   auto steps = [&](const char *n, int lo, int hi, String &dst) {
