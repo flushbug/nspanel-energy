@@ -96,7 +96,7 @@ static void handleRoot() {
     h += "<tr><td>Fahrzeug</td><td>" + (s.connected ? esc(s.vehicle.isEmpty() ? String("unbekannt") : s.vehicle) + ", " + fmt(s.carSoc, "%", 1, 0) : String("nicht angesteckt")) + "</td></tr>";
     LimitKind lk = limitKind(s);
     h += "<tr><td>Ladelimit</td><td>" + String(lk == LIMIT_SOC ? fmt(s.limitSoc, "%", 1, 0)
-                                               : lk == LIMIT_KWH ? (s.limitKwh > 0 ? fmt(s.limitKwh, "kWh", 1, 0) + ", geladen " + compactNum(s.chargedWh / 1000.0f, true) + " kWh" : String("keins (voll)"))
+                                               : lk == LIMIT_KWH ? (s.limitKwh > 0 ? fmt(s.limitKwh, "kWh", 1, 0) : String("keins (voll)")) + ", geladen " + kwhNum(s.chargedWh / 1000.0f) + " kWh"
                                                : String("–")) + "</td></tr>";
     h += "<tr><td>Hausakku</td><td>" + fmt(s.battSoc, "%", 1, 0) + "</td></tr>";
   }
@@ -128,7 +128,7 @@ static void handleRoot() {
   h += "<label>Display aus nach (s, 0 = immer an)</label><input type='number' min='0' max='3600' name='tout' value='" + String(cfg.timeoutS) + "'>";
   h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + String(cfg.maxKw, 1) + "'>";
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
-  h += "<input type='checkbox' name='pdec' value='1' id='pd'" + checked(cfg.powerDecimal) + "><label for='pd'>Leistung mit Nachkommastelle (4,2 kW; aus: 4 kW, unter 1 kW 0,4 kW)</label><br>";
+  h += "<input type='checkbox' name='pdec' value='1' id='pd'" + checked(cfg.powerDecimal) + "><label for='pd'>Leistung mit Nachkommastelle (4,2 kW; aus: 4 kW, unter 1 kW 0,4 kW)</label>";
   h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Ladelimit, rechts = Modus)</label>";
   h += "<input type='checkbox' name='autoinst' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren (sonst nur per Knopf unter <i>Updates</i>)</label></div>";
   h += "<label>Ladelimit-Stufen in % (Fahrzeug mit Ladestand), durch Komma getrennt</label><input type='text' name='lsoc' value='" + esc(cfg.limitSocSteps) + "' placeholder='50,60,70,80,90,100'>";

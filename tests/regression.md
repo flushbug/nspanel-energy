@@ -144,7 +144,8 @@ selbst wieder und zeigt aktuelle Werte. Bleibt das WLAN länger weg, darf der Ho
 
 **Erwartet:** Seite lädt (ggf. Anmeldung mit Benutzer `admin`); im Bereich *Status*: evcc
 „verbunden“, PV-Leistung, Ladeleistung, Modus, Fahrzeug und Hausakku wie auf dem Display.
-Im Bereich *Updates*: *Installiert* = Version des getesteten Releases.
+Im Bereich *Updates*: *Installiert* = Version des getesteten Releases. Im Bereich *Anzeige* steht
+jeder Haken direkt links neben seiner Beschriftung, eine Zeile je Haken (auch im breiten Fenster).
 
 ### RT-14
 **Einstellungen bleiben erhalten** · P1

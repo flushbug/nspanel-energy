@@ -71,6 +71,14 @@ body:
         - [ ] [T051-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.1.md#t051-01) Standard: Leistung mit Nachkommastelle (P1)
         - [ ] [T051-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.1.md#t051-02) Nachkommastelle abschalten (P2)
 
+        ### Release-Tests v0.5.2 (kWh bei voll, Haken auf der Webseite)
+        - [ ] [T052-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.2.md#t052-01) Webseite: Haken neben ihrer Beschriftung (P1)
+        - [ ] [T052-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.2.md#t052-02) Haken speichern das Richtige (P1)
+        - [ ] [T052-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.2.md#t052-03) Geladene Energie bei „voll“ (P1)
+        - [ ] [T052-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.2.md#t052-04) Wechsel zwischen kWh-Limit und „voll“ (P2)
+        - [ ] [T052-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.2.md#t052-05) Abstecken bei „voll“ (P2)
+        - [ ] [T052-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.2.md#t052-06) Webseite: Ladelimit mit geladener Energie (P3)
+
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)
         - [ ] [RT-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-02) PV-Leistung (P1)

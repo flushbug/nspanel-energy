@@ -44,18 +44,25 @@ void evccSetLimit(LimitKind kind, float value) {
   pendingLimitKind = kind;
 }
 
-String compactNum(float v, bool down) {
+String compactNum(float v) {
   if (isnan(v)) return "-";
   float a = fabsf(v);
   if (a < 0.05f) return "0";
   char b[16];
-  if (a < 0.95f || (down && a < 1.0f)) {
-    float t = down ? floorf(a * 10.0f) / 10.0f : roundf(a * 10.0f) / 10.0f;
-    snprintf(b, sizeof b, "%s%.1f", v < 0 ? "-" : "", t);
-  } else {
-    snprintf(b, sizeof b, "%s%ld", v < 0 ? "-" : "", (long) (down ? floorf(a) : roundf(a)));
-  }
+  if (a < 0.95f) snprintf(b, sizeof b, "%s%.1f", v < 0 ? "-" : "", roundf(a * 10.0f) / 10.0f);
+  else snprintf(b, sizeof b, "%s%ld", v < 0 ? "-" : "", (long) roundf(a));
   for (char *p = b; *p; p++) if (*p == '.') *p = ',';
+  return b;
+}
+
+String kwhNum(float kwh) {
+  if (isnan(kwh)) return "-";
+  if (kwh < 0) kwh = 0;
+  char b[16];
+  // tenths as integers: floorf(3.2f * 10) can give 31 because 3.2f is 3.19999...
+  long tenths = (long) floorf(kwh * 10.0f + 0.001f);
+  if (tenths >= 1000) snprintf(b, sizeof b, "%ld", tenths / 10);   // "100,0 kWh" does not fit
+  else snprintf(b, sizeof b, "%ld,%ld", tenths / 10, tenths % 10);
   return b;
 }
 

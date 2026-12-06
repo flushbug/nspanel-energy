@@ -88,9 +88,9 @@ Abfrageintervall (~2 s) und schwankende Leistung sind normal. Bei Zweifeln zweim
 
 | Art | Testfälle | Vorgehen |
 |---|---|---|
-| automatisch | RT-13, T020-03, T030-01, T030-03, T040-09, T041-01, T050-04 | selbst abfragen und bewerten, Ergebnis dem Tester kurz nennen |
-| halbautomatisch | RT-02, RT-03, RT-04, RT-05, RT-06, RT-07, RT-10, RT-11, T020-01, T020-02, T030-02, T030-05, T030-06, T040-02, T040-03, T040-04, T040-05, T040-07, T042-01, T050-01, T050-02, T050-03, T051-01 | Werte selbst prüfen; der Tester liest das Display ab bzw. macht den physischen Schritt (oder du führst die Aktion nach seinem Ja aus) |
-| manuell angeleitet | RT-01, RT-08, RT-09, RT-12, RT-14, RT-15, RT-16, T020-04, T020-05, T020-06, T040-01, T040-06, T040-08, T041-03, T042-02, T042-03, T051-02 | Schritt für Schritt anleiten, Beobachtung bzw. Foto erfragen, Webseite/evcc zur Kontrolle abfragen |
+| automatisch | RT-13, T020-03, T030-01, T030-03, T040-09, T041-01, T050-04, T052-06 | selbst abfragen und bewerten, Ergebnis dem Tester kurz nennen |
+| halbautomatisch | RT-02, RT-03, RT-04, RT-05, RT-06, RT-07, RT-10, RT-11, T020-01, T020-02, T030-02, T030-05, T030-06, T040-02, T040-03, T040-04, T040-05, T040-07, T042-01, T050-01, T050-02, T050-03, T051-01, T052-03, T052-04, T052-05 | Werte selbst prüfen; der Tester liest das Display ab bzw. macht den physischen Schritt (oder du führst die Aktion nach seinem Ja aus) |
+| manuell angeleitet | RT-01, RT-08, RT-09, RT-12, RT-14, RT-15, RT-16, T020-04, T020-05, T020-06, T040-01, T040-06, T040-08, T041-03, T042-02, T042-03, T051-02, T052-01, T052-02 | Schritt für Schritt anleiten, Beobachtung bzw. Foto erfragen, Webseite/evcc zur Kontrolle abfragen |
 | Langzeit | RT-17, T030-04 | Start notieren; nach 48 h Tester fragen, Webseite und evcc prüfen |
 
 Beispiele:

@@ -220,25 +220,31 @@ void displayRender(const EvccState &s, const UiState &ui) {
   }
   // car column (battery, icon, text):
   //  - vehicle SoC known: battery = SoC, text "42 %"
-  //  - no SoC but a kWh limit (#6): battery = charged energy / limit in green, text "3 kWh"
+  //  - no SoC but a kWh limit (#6): battery = charged energy / limit in green, text "3,2 kWh"
+  //  - no SoC and limit "voll" (#11): no battery, only the text "3,2 kWh" on black
   //  - otherwise blank
+  // LIMIT_KWH only while a vehicle is connected (limitKind), so unplugged = blank.
   bool socCol = !isnan(s.carSoc);
-  bool kwhCol = !socCol && ui.limitKind == LIMIT_KWH && ui.limit > 0;
+  bool kwhLimit = !socCol && ui.limitKind == LIMIT_KWH && !isnan(ui.limit);
+  bool kwhCol = kwhLimit && ui.limit > 0;
+  bool fullCol = kwhLimit && ui.limit <= 0;
   bool car = socCol || kwhCol;
-  if (changed(qCarCol, socCol ? "soc" : kwhCol ? "kwh" : "0")) {
+  if (changed(qCarCol, socCol ? "soc" : kwhCol ? "kwh" : fullCol ? "full" : "0")) {
     drawn.erase(key(jCar));
     drawn.erase(key(tCarSoc));
     if (car) sendf("picq %d,%d,%d,%d,%d", qCarCol.x, qCarCol.y, qCarCol.w, qCarCol.h, PIC_BG);
     else sendf("fill %d,%d,%d,%d,%u", qCarCol.x, qCarCol.y, qCarCol.w, qCarCol.h, C_BLACK);
-    if (!car) text(tCarSoc, "", C_GREY);   // the text box reaches left of the column
+    if (!car && !fullCol) text(tCarSoc, "", C_GREY);   // the text box reaches left of the column
   }
+  float kwh = isnan(s.chargedWh) ? 0.0f : s.chargedWh / 1000.0f;
   if (socCol) {
     vbar(jCar, s.carSoc / 100.0f, battColour(s.carSoc), C_BLACK);
     text(tCarSoc, pct(s.carSoc), C_GREY);
   } else if (kwhCol) {
-    float kwh = isnan(s.chargedWh) ? 0.0f : s.chargedWh / 1000.0f;
     vbar(jCar, constrain(kwh / ui.limit, 0.0f, 1.0f), C_BATT_HIGH, C_BLACK);
-    text(tCarSoc, compactNum(kwh, true) + " kWh", C_GREY);
+    text(tCarSoc, kwhNum(kwh) + " kWh", C_GREY);
+  } else if (fullCol) {
+    text(tCarSoc, kwhNum(kwh) + " kWh", C_GREY);
   }
 
   textBold(tVehicle, s.vehicle, C_GREY);   // empty string clears the area

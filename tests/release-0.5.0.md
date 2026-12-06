@@ -5,7 +5,8 @@ Neu in 0.5.0:
 - **Fortschritt beim kWh-Limit (#6):** Bei Fahrzeugen ohne Ladestand mit gesetztem Ladelimit in kWh
   zeigt die rechte Spalte einen grünen Balken (geladene Energie ÷ Limit, evcc `chargedEnergy` /
   `limitEnergy`) und darunter die geladene Energie, abgerundet („3 kWh“, unter 1 kWh „0,6 kWh“).
-  Ohne Limit („voll“) bleibt die Spalte leer wie bisher.
+  Ohne Limit („voll“) bleibt die Spalte leer wie bisher. (Ab 0.5.2 mit einer Nachkommastelle
+  „3,2 kWh“, bei „voll“ nur die geladene Energie, siehe [release-0.5.2.md](release-0.5.2.md).)
 - **Ganze kW:** PV- und Ladeleistung ohne Nachkommastelle („4 kW“), unter 1 kW mit einer („0,4 kW“).
   Gilt auch auf der Webseite. (Ab 0.5.1 nur noch, wenn „Leistung mit Nachkommastelle“ aus ist,
   siehe [release-0.5.1.md](release-0.5.1.md).)

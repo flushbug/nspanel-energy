@@ -104,14 +104,16 @@ COMP = {
     "jHome": (BAT_L_X + 4, BAT_Y + 4, BAT_W - 8, BAT_H - 8, None, BATT_HIGH, None, 65),
     "jCar": (BAT_R_X + 4, BAT_Y + 4, BAT_W - 8, BAT_H - 8, None, BATT_MID, None, 42),
     "tHomeSoc": (0, 220, BAT_L_X * 2 + BAT_W, 24, 0, GREY, 1, "100 %"),
-    # 8 px wider than the car column (reaches left of it) for "0,9 kWh" (#6); cleared separately
-    "tCarSoc": (VW - (16 * 2 + BAT_W) - 8, 220, 16 * 2 + BAT_W + 8, 24, 0, GREY, 1, "0,9 kWh"),
+    # 20 px wider than the car column (reaches left of it) for "44,4 kWh" (#6, #11: one decimal
+    # below 100 kWh); cleared separately
+    "tCarSoc": (VW - (16 * 2 + BAT_W) - 20, 220, 16 * 2 + BAT_W + 20, 24, 0, GREY, 1, "44,4 kWh"),
     "tLimitCap": (RIGHT_X, CAP_Y, CARD_W, 24, 0, GREY, 1, "Ladelimit"),
     "tLimit": (RIGHT_X, CARD_Y, CARD_W, 40, 1, WHITE, 1, "100 kWh"),
     "tModeCap": (LEFT_X, CAP_Y, CARD_W, 24, 0, GREY, 1, "Modus"),
     "tMode": (LEFT_X, CARD_Y, CARD_W, 40, 1, WHITE, 1, "Sofort"),
     # name of the connected vehicle (evcc vehicleTitle), between phase bolts and mode box
-    "tVehicle": (BAR[0], 229, BAR[2], 24, 0, GREY, 1, "Mein Elektroauto"),
+    # 6 px narrower than the bar on each side (still centred): room for tCarSoc
+    "tVehicle": (BAR[0] + 6, 229, BAR[2] - 12, 24, 0, GREY, 1, "Mein Elektroauto"),
 }
 # drawn twice, the second time 1 px to the right without background (xstr sta=3):
 # looks bold without an extra font in the TFT
@@ -265,6 +267,9 @@ def render_preview(state):
     else:
         vfill("jHome", state["batt_soc"])
         text("tHomeSoc", "%d %%" % state["batt_soc"])
+    def kwh(e):   # charged energy: one decimal rounded down, whole kWh from 100 on (kwhNum)
+        t = int(e * 10 + 0.001)
+        return ("%d" % (t // 10) if t >= 1000 else "%d,%d" % (t // 10, t % 10)) + " kWh"
     if state["car_soc"] is None and state.get("limit_kwh"):
         # #6: no SoC but a kWh limit -> battery = charged / limit in green, text = charged kWh
         e, lim = state["charged_kwh"], state["limit_kwh"]
@@ -272,8 +277,12 @@ def render_preview(state):
         f = int(h * min(e / lim, 1) + 0.5)
         if f:
             d.rectangle([x, y + h - f, x + w - 1, y + h - 1], fill=BATT_HIGH)
-        t = (("%.1f" % (int(e * 10) / 10)).replace(".", ",") if e < 1 else "%d" % int(e)) + " kWh"
-        text("tCarSoc", t)
+        text("tCarSoc", kwh(e))
+    elif state["car_soc"] is None and state.get("limit_kwh") == 0:
+        # #11: no SoC, limit "voll" -> column black, only the charged kWh
+        x, y, w, h = CAR_COL
+        d.rectangle([x, y, x + w - 1, y + h - 1], fill=BLACK)
+        text("tCarSoc", kwh(state["charged_kwh"]))
     elif state["car_soc"] is None:
         x, y, w, h = CAR_COL
         d.rectangle([x, y, x + w - 1, y + h - 1], fill=BLACK)
@@ -430,6 +439,10 @@ if __name__ == "__main__":
     states.paste(prev, (0, 0))
     states.paste(idle, (W + 16, 0))
     states.save(OUT / "preview_states.png")
+    full = render_preview(dict(pv=2300, charge=10600, max_kw=22, charging=True, phases=3,
+                               batt_soc=None, car_soc=None, mode=2, vehicle="Q4 e-tron",
+                               limit="voll", limit_set=True, limit_kwh=0, charged_kwh=44.4))
+    full.save(OUT / "preview_full.png")   # #11: limit "voll", widest charged-energy text
     (ROOT / "HMI-SETUP.md").write_text(setup_md(), encoding="utf-8")
     if (ROOT / "tools" / "nspanel-garage.in.yaml").exists():   # ESPHome variant, not part of the repo
         (ROOT / "esphome").mkdir(exist_ok=True)

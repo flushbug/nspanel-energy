@@ -76,9 +76,11 @@ enum LimitKind : uint8_t { LIMIT_NONE = 0, LIMIT_SOC, LIMIT_KWH };
 LimitKind limitKind(const EvccState &s);
 // whole number without padding (String(float, 0) pads to width 2: 5 -> " 5")
 inline String wholeNum(float v) { return String((long) lroundf(v)); }
-// kW / kWh for people: whole numbers, one decimal below 1 ("4", "0,4", "0").
-// down = round down (charged energy: the limit only shows once it is really reached).
-String compactNum(float v, bool down = false);
+// kW for people: whole numbers, one decimal below 1 ("4", "0,4", "0").
+String compactNum(float v);
+// charged energy in kWh: one decimal, rounded down so the limit only shows once it is really
+// reached ("3,2", "0,0"); whole kWh from 100 kWh on ("104"); "-" for NAN
+String kwhNum(float kwh);
 // power in kW for display and web, following cfg.powerDecimal ("4,2" or "4"; "-" for NAN)
 String kwNum(float watts);
 void evccSetLimit(LimitKind kind, float value);  // queues a limit change
