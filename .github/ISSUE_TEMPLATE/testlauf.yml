@@ -79,6 +79,11 @@ body:
         - [ ] [T052-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.2.md#t052-05) Abstecken bei „voll“ (P2)
         - [ ] [T052-06](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.2.md#t052-06) Webseite: Ladelimit mit geladener Energie (P3)
 
+        ### Release-Tests v0.5.3 (Korrekturen nach Code-Review)
+        - [ ] [T053-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.3.md#t053-01) Ladelimit: schnelle Tastendrücke (P1)
+        - [ ] [T053-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.3.md#t053-02) Webseite: Uhrzeit (P2)
+        - [ ] [T053-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.3.md#t053-03) Display nach dem Update (P2)
+
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)
         - [ ] [RT-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-02) PV-Leistung (P1)

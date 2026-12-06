@@ -7,6 +7,7 @@
 // charge limit step, both cycle and are sent to evcc at once (swapped with "Tasten tauschen").
 // With a display timeout set, the backlight goes off; the first press then only wakes it up.
 #include <WiFi.h>
+#include <time.h>
 #include "app.h"
 
 // after a button press the new mode stays on screen for this long, whatever evcc reports:
@@ -105,7 +106,10 @@ void setup() {
 
   bool online = connectWifi();
   if (!online) startSetupAp();
-  else ui.ip = WiFi.localIP().toString();
+  else {
+    ui.ip = WiFi.localIP().toString();
+    configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org", "time.cloudflare.com");   // local time
+  }
 
   webBegin(ui.setupMode);
   if (!ui.setupMode) {
@@ -233,5 +237,6 @@ void loop() {
     displayRender(s, ui);
     dirty = false;
   }
+  displayDecoTick();
   delay(5);
 }

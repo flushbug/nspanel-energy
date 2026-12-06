@@ -39,9 +39,14 @@ uint32_t evccVersion() { return version; }
 
 void evccSetMode(int mode) { pendingMode = mode; }
 
+// value and kind belong together: set and taken under the lock, so a press while the task
+// takes the previous one can neither be lost nor be sent with the other kind
 void evccSetLimit(LimitKind kind, float value) {
+  if (!lock) return;
+  xSemaphoreTake(lock, portMAX_DELAY);
   pendingLimit = value;
   pendingLimitKind = kind;
+  xSemaphoreGive(lock);
 }
 
 String compactNum(float v) {
@@ -242,10 +247,13 @@ static void task(void *) {
       postLoadpoint("mode/" + cfg.modeApi[m]);
       lastPoll = 0;  // show the result right away
     }
+    xSemaphoreTake(lock, portMAX_DELAY);
     LimitKind k = pendingLimitKind;
+    float v = pendingLimit;
+    pendingLimitKind = LIMIT_NONE;
+    xSemaphoreGive(lock);
     if (k != LIMIT_NONE) {
-      pendingLimitKind = LIMIT_NONE;
-      postLoadpoint(String(k == LIMIT_SOC ? "limitsoc/" : "limitenergy/") + wholeNum(pendingLimit));
+      postLoadpoint(String(k == LIMIT_SOC ? "limitsoc/" : "limitenergy/") + wholeNum(v));
       lastPoll = 0;
     }
     if (lastPoll == 0 || millis() - lastPoll >= cfg.pollMs) {

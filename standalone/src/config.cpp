@@ -34,6 +34,7 @@ void configLoad() {
   cfg.brightness = prefs.getUChar("bright", d.brightness);
   // "autoinst" replaces "autoupd" (default on until 0.4.0): installs only after an explicit opt-in
   cfg.autoUpdate = prefs.getBool("autoinst", d.autoUpdate);
+  cfg.season = prefs.getUChar("season", d.season);
   cfg.limitSocSteps = prefs.getString("lsoc", d.limitSocSteps);
   cfg.limitKwhSteps = prefs.getString("lkwh", d.limitKwhSteps);
   prefs.end();
@@ -74,6 +75,7 @@ void configSave() {
   prefs.putBool("pdec", cfg.powerDecimal);
   prefs.putUChar("bright", cfg.brightness);
   prefs.putBool("autoinst", cfg.autoUpdate);
+  prefs.putUChar("season", cfg.season);
   prefs.remove("autoupd");
   prefs.putString("lsoc", cfg.limitSocSteps);
   prefs.putString("lkwh", cfg.limitKwhSteps);

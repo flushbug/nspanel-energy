@@ -5,12 +5,15 @@
 #include <map>
 #include <Preferences.h>
 #include <mbedtls/sha256.h>
+#include <time.h>
 #include "app.h"
 #include "layout.h"
 
 static HardwareSerial &nx = Serial2;
+static const int W_DECO = 440;        // visible width (the bezel hides the rest)
 static std::map<int, String> drawn;   // last state per area -> only changes are sent
 static bool fullRedraw = true;
+static bool decoStatic = false;      // static parts of the seasonal decoration drawn
 static bool pageReset = true;         // reload the page once after boot (clears a setup screen)
 static String rx;                      // incoming event bytes
 static uint32_t events = 0, reloads = 0;
@@ -44,6 +47,7 @@ void displayBegin() {
   pinMode(PIN_NX_POWER, OUTPUT);
   digitalWrite(PIN_NX_POWER, LOW);     // display on
   nx.setRxBufferSize(1024);
+  nx.setTxBufferSize(2048);           // commands are queued, loop() does not wait for the UART
   nx.begin(NX_BAUD, SERIAL_8N1, PIN_NX_RX, PIN_NX_TX);
   delay(500);
   send("");                            // terminate anything half received
@@ -194,6 +198,7 @@ void displayRender(const EvccState &s, const UiState &ui) {
   if (fullRedraw) {
     drawn.clear();
     fullRedraw = false;
+    decoStatic = false;
   }
   if (ui.setupMode) {
     renderSetup(ui);
@@ -269,6 +274,111 @@ void displayRender(const EvccState &s, const UiState &ui) {
   else if (!s.valid && s.updatedAt) label(modeBox, "evcc?", C_WHITE, C_NOW);
   else if (ui.mode >= 0) label(modeBox, cfg.label[ui.mode], C_WHITE, colours[ui.mode]);
   else label(modeBox, "?", C_GREY, C_TRACK);
+}
+
+// ---------------------------------------------------------------- seasonal decoration
+// Drawn with display primitives only (line / fill / cirs), so the TFT stays unchanged.
+// Only in black areas outside every text box and column of layout.h: text redraws crop
+// their box from picture 0, which would erase anything drawn inside it.
+static constexpr uint16_t rgb(int r, int g, int b) { return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3); }
+static const uint16_t D_LIGHTS[4] = {C_NOW, C_PV, C_CHARGE, C_SMART};
+static const int HOOK0 = 4, HOOK_DX = 54, HOOKS = 9;     // garland in the top strip (y 0-9)
+static const int TREE_X = 225;                           // tree in the gap between the cards
+struct Flake { int x, y, s; };
+static const Flake FLAKES[] = {{112, 204, 4}, {148, 219, 3}, {290, 214, 4}, {328, 201, 3},
+                               {104, 157, 3}, {338, 157, 3}, {8, 292, 3}};
+static const int TREE_LIGHTS[][2] = {{-4, 270}, {5, 280}, {-9, 285}, {9, 294}, {-2, 297}, {-15, 300}, {15, 301}};
+static bool decoShown = false;
+static uint32_t decoAt = 0;
+static uint8_t decoPhase = 0;
+
+static int wireY(float t) { return (int) (1 + 8 * t * (1 - t)); }   // sag 2 px
+
+static bool seasonActive() {
+  if (cfg.season == 1) return true;
+  if (cfg.season != 2 || !clockValid()) return false;
+  time_t now = time(nullptr);
+  struct tm t;
+  localtime_r(&now, &t);
+  return t.tm_mon == 11 || (t.tm_mon == 0 && t.tm_mday <= 6);
+}
+
+static void decoStaticDraw() {
+  for (int h = 0; h + 1 < HOOKS; h++)
+    for (int i = 0; i < 8; i++) {
+      float a = i / 8.0f, b = (i + 1) / 8.0f;
+      int x0 = HOOK0 + h * HOOK_DX;
+      sendf("line %d,%d,%d,%d,%u", x0 + (int) (a * HOOK_DX), wireY(a), x0 + (int) (b * HOOK_DX), wireY(b),
+            rgb(60, 90, 60));
+    }
+  static const int tiers[3][4] = {{262, 6, 22, 14}, {274, 10, 32, 15}, {287, 14, 42, 17}};
+  for (auto &t : tiers)
+    for (int k = 0; k < t[3]; k++) {
+      int w = (t[1] + (t[2] - t[1]) * k / (t[3] - 1)) / 2 * 2;
+      sendf("fill %d,%d,%d,1,%u", TREE_X - w / 2, t[0] + k, w, k % 4 ? rgb(27, 110, 50) : rgb(40, 140, 65));
+    }
+  sendf("fill %d,304,8,11,%u", TREE_X - 4, rgb(110, 70, 40));
+}
+
+static void decoLights(uint8_t ph) {
+  int n = 0;
+  for (int h = 0; h + 1 < HOOKS; h++)
+    for (float t : {0.3f, 0.7f}) {
+      int x = HOOK0 + h * HOOK_DX + (int) (t * HOOK_DX);
+      sendf("cirs %d,%d,3,%u", x, wireY(t) + 2, D_LIGHTS[(n++ + ph) % 4]);
+    }
+  for (int i = 0; i < 7; i++)
+    sendf("cirs %d,%d,2,%u", TREE_X + TREE_LIGHTS[i][0], TREE_LIGHTS[i][1], D_LIGHTS[(i + ph + 1) % 4]);
+  uint16_t star = ph % 2 ? rgb(255, 235, 150) : C_PV;
+  sendf("fill %d,253,2,11,%u", TREE_X - 1, star);
+  sendf("fill %d,257,10,2,%u", TREE_X - 5, star);
+  sendf("line %d,254,%d,261,%u", TREE_X - 4, TREE_X + 3, star);
+  sendf("line %d,254,%d,261,%u", TREE_X + 3, TREE_X - 4, star);
+  if (ph % 2) return;                 // snowflakes twinkle slower
+  int i = 0;
+  for (auto &f : FLAKES) {
+    uint16_t c = (i++ + ph) % 3 ? C_WHITE : rgb(120, 140, 160);
+    int d = f.s / 2 + 1;
+    sendf("line %d,%d,%d,%d,%u", f.x - f.s, f.y, f.x + f.s, f.y, c);
+    sendf("line %d,%d,%d,%d,%u", f.x - d, f.y - f.s + 1, f.x + d, f.y + f.s - 1, c);
+    sendf("line %d,%d,%d,%d,%u", f.x + d, f.y - f.s + 1, f.x - d, f.y + f.s - 1, c);
+  }
+}
+
+static void decoErase() {
+  sendf("picq 0,0,%d,10,%d", W_DECO, PIC_BG);
+  sendf("picq %d,252,48,66,%d", TREE_X - 24, PIC_BG);
+  for (auto &f : FLAKES) sendf("picq %d,%d,%d,%d,%d", f.x - f.s - 1, f.y - f.s, 2 * f.s + 3, 2 * f.s + 1, PIC_BG);
+}
+
+void displayDecoTick() {
+  if (tftActive || pageReset) return;
+  uint32_t now = millis();
+  if (now - decoAt < 800) return;
+  decoAt = now;
+  if (!seasonActive()) {
+    if (decoShown) decoErase();
+    decoShown = decoStatic = false;
+    return;
+  }
+  if (!decoStatic) {
+    decoStaticDraw();
+    decoStatic = true;
+  }
+  decoLights(decoPhase++);
+  decoShown = true;
+}
+
+bool clockValid() { return time(nullptr) > 1700000000; }
+
+String clockStr() {
+  if (!clockValid()) return "";
+  time_t now = time(nullptr);
+  struct tm t;
+  localtime_r(&now, &t);
+  char b[24];
+  strftime(b, sizeof b, "%d.%m.%Y %H:%M", &t);
+  return b;
 }
 
 // ---------------------------------------------------------------- TFT upload

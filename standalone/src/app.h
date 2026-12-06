@@ -42,7 +42,8 @@ struct Config {
   String limitSocSteps = "50,60,70,80,90,100";   // %, vehicles with known SoC
   String limitKwhSteps = "5,10,20,30,40,0";      // kWh, vehicles without SoC; 0 = no limit
   uint8_t brightness = 80;          // %
-  bool autoUpdate = false;          // install new GitHub releases automatically (opt-in, off by default)
+  bool autoUpdate = false;
+  uint8_t season = 2;               // seasonal decoration: 0 off, 1 on, 2 automatic (1 Dec - 6 Jan)          // install new GitHub releases automatically (opt-in, off by default)
 };
 extern Config cfg;
 void configLoad();
@@ -104,6 +105,9 @@ void displayRender(const EvccState &s, const UiState &ui);
 void displayInvalidate();           // next render draws everything
 void backlightSet(uint8_t percent); // 0 = off
 String displayInfo();               // for the status page
+void displayDecoTick();             // seasonal decoration, call from loop()
+bool clockValid();                  // local time synced via NTP
+String clockStr();                  // "06.12.2026 14:05", "" if not synced
 
 // TFT upload (web page streams the file in chunks)
 bool tftBegin(uint32_t size, String &err);

@@ -73,6 +73,11 @@ static String fmt(float v, const char *unit, float div = 1.0f, int dec = 1) {
   snprintf(b, sizeof b, "%.*f %s", dec, v / div, unit);
   return b;
 }
+static String num1(float v) {   // form value with a dot, not String(float, 1)
+  char b[16];
+  snprintf(b, sizeof b, "%.1f", v);
+  return b;
+}
 static String kwStr(float watts) { return isnan(watts) ? String("–") : kwNum(watts) + " kW"; }
 
 static String checked(bool b) { return b ? " checked" : ""; }
@@ -104,6 +109,7 @@ static void handleRoot() {
   h += "<tr><td>Letzter Befehl an evcc</td><td>" + esc(evccLastCommand()) + "</td></tr>";
   h += "<tr><td>Display</td><td>" + displayInfo() + "</td></tr>";
   h += "<tr><td>IP</td><td>" + (setup_ ? WiFi.softAPIP().toString() : WiFi.localIP().toString()) + "</td></tr>";
+  if (!setup_) h += "<tr><td>Uhrzeit</td><td>" + (clockValid() ? clockStr() : String("noch nicht synchronisiert")) + "</td></tr>";
   h += "<tr><td>Firmware</td><td>" FW_VERSION "</td></tr>";
   h += "</table></section>";
 
@@ -126,7 +132,7 @@ static void handleRoot() {
   h += "<section><h2>Anzeige</h2>";
   h += "<label>Helligkeit (%)</label><input type='number' min='5' max='100' name='bright' value='" + String(cfg.brightness) + "'>";
   h += "<label>Display aus nach (s, 0 = immer an)</label><input type='number' min='0' max='3600' name='tout' value='" + String(cfg.timeoutS) + "'>";
-  h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + String(cfg.maxKw, 1) + "'>";
+  h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + num1(cfg.maxKw) + "'>";
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
   h += "<input type='checkbox' name='pdec' value='1' id='pd'" + checked(cfg.powerDecimal) + "><label for='pd'>Leistung mit Nachkommastelle (4,2 kW; aus: 4 kW, unter 1 kW 0,4 kW)</label>";
   h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Ladelimit, rechts = Modus)</label>";
@@ -382,6 +388,15 @@ void webBegin(bool setupMode) {
     message("Display-TFT wird installiert",
             "Das Panel lädt das TFT von GitHub und überträgt es ans Display (1–3 Minuten, das Display ist so lange dunkel). "
             "Fortschritt auf der Startseite.", 3);
+  });
+  server.on("/saison", HTTP_GET, [] {
+    if (!authorized()) return;
+    if (server.hasArg("m")) {
+      int m = server.arg("m").toInt();
+      if (m >= 0 && m <= 2) { cfg.season = m; configSave(); }
+    }
+    static const char *names[] = {"aus", "an", "automatisch"};
+    server.send(200, "text/plain; charset=utf-8", String("saison: ") + names[cfg.season % 3]);
   });
   server.on("/reboot", HTTP_POST, [] {
     if (!authorized()) return;
