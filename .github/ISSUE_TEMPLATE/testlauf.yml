@@ -84,6 +84,13 @@ body:
         - [ ] [T053-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.3.md#t053-02) Webseite: Uhrzeit (P2)
         - [ ] [T053-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.5.3.md#t053-03) Display nach dem Update (P2)
 
+        ### Release-Tests v0.6.0 (Spezial-Design fürs ganze Jahr)
+        - [ ] [T060-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.0.md#t060-01) Advent nach Kalender (P1)
+        - [ ] [T060-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.0.md#t060-02) Bedienung bleibt flüssig (P1)
+        - [ ] [T060-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.0.md#t060-03) Alle Motive ansehen (P2)
+        - [ ] [T060-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.0.md#t060-04) Einstellung „nur Feste“ und „aus“ (P2)
+        - [ ] [T060-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.0.md#t060-05) Kerzenwechsel am Adventssonntag (P3)
+
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)
         - [ ] [RT-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-02) PV-Leistung (P1)

@@ -19,6 +19,7 @@ constexpr uint32_t NX_BAUD = 115200;  // must match "baud=" in Program.s of the 
 enum Mode : uint8_t { MODE_OFF = 0, MODE_SMART, MODE_NOW, MODE_COUNT };
 
 // ---------------------------------------------------------------- Settings (stored in flash)
+enum : uint8_t { SEASON_OFF = 0, SEASON_FESTIVALS = 1, SEASON_ALL = 2 };   // 1 was "always Christmas" up to 0.5.3
 struct Config {
   String wifiSsid;
   String wifiPass;
@@ -43,7 +44,7 @@ struct Config {
   String limitKwhSteps = "5,10,20,30,40,0";      // kWh, vehicles without SoC; 0 = no limit
   uint8_t brightness = 80;          // %
   bool autoUpdate = false;
-  uint8_t season = 2;               // seasonal decoration: 0 off, 1 on, 2 automatic (1 Dec - 6 Jan)          // install new GitHub releases automatically (opt-in, off by default)
+  uint8_t season = 2;               // seasonal decoration, SEASON_* (Spezial-Design)
 };
 extern Config cfg;
 void configLoad();
@@ -106,6 +107,8 @@ void displayInvalidate();           // next render draws everything
 void backlightSet(uint8_t percent); // 0 = off
 String displayInfo();               // for the status page
 void displayDecoTick();             // seasonal decoration, call from loop()
+String decoName();                  // motif on screen, "-" = none
+bool decoPreview(const String &key); // show this motif regardless of date (RAM only); "" = back to normal
 bool clockValid();                  // local time synced via NTP
 String clockStr();                  // "06.12.2026 14:05", "" if not synced
 

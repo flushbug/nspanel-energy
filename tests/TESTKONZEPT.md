@@ -25,7 +25,7 @@ Voraussetzung für Tester: ein (kostenloses) GitHub-Konto, um Issues anzulegen u
 | Suite | Datei | Wann |
 |---|---|---|
 | **Regression** – Grundfunktionen, die in jeder Version funktionieren müssen | [regression.md](regression.md) | bei **jedem** Release |
-| **Release-Tests** – neue oder geänderte Funktionen einer Version | [release-0.2.0.md](release-0.2.0.md), [release-0.3.0.md](release-0.3.0.md), [release-0.4.0.md](release-0.4.0.md), [release-0.4.1.md](release-0.4.1.md), [release-0.4.2.md](release-0.4.2.md), [release-0.5.0.md](release-0.5.0.md), [release-0.5.1.md](release-0.5.1.md), [release-0.5.2.md](release-0.5.2.md), [release-0.5.3.md](release-0.5.3.md), … | einmal für die jeweilige Version |
+| **Release-Tests** – neue oder geänderte Funktionen einer Version | [release-0.2.0.md](release-0.2.0.md), [release-0.3.0.md](release-0.3.0.md), [release-0.4.0.md](release-0.4.0.md), [release-0.4.1.md](release-0.4.1.md), [release-0.4.2.md](release-0.4.2.md), [release-0.5.0.md](release-0.5.0.md), [release-0.5.1.md](release-0.5.1.md), [release-0.5.2.md](release-0.5.2.md), [release-0.5.3.md](release-0.5.3.md), [release-0.6.0.md](release-0.6.0.md), … | einmal für die jeweilige Version |
 
 Jeder Testfall hat eine feste ID (`RT-xx` für Regression, `T<version>-xx` für Release-Tests), eine
 Priorität, Vorbedingungen, Schritte und ein erwartetes Ergebnis.

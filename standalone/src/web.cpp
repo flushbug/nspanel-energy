@@ -110,6 +110,7 @@ static void handleRoot() {
   h += "<tr><td>Display</td><td>" + displayInfo() + "</td></tr>";
   h += "<tr><td>IP</td><td>" + (setup_ ? WiFi.softAPIP().toString() : WiFi.localIP().toString()) + "</td></tr>";
   if (!setup_) h += "<tr><td>Uhrzeit</td><td>" + (clockValid() ? clockStr() : String("noch nicht synchronisiert")) + "</td></tr>";
+  if (!setup_) h += "<tr><td>Spezial-Design</td><td>" + decoName() + "</td></tr>";
   h += "<tr><td>Firmware</td><td>" FW_VERSION "</td></tr>";
   h += "</table></section>";
 
@@ -134,7 +135,7 @@ static void handleRoot() {
   h += "<label>Display aus nach (s, 0 = immer an)</label><input type='number' min='0' max='3600' name='tout' value='" + String(cfg.timeoutS) + "'>";
   h += "<label>Vollausschlag des Ladebalkens (kW)</label><input type='number' min='1' max='100' step='0.1' name='maxkw' value='" + num1(cfg.maxKw) + "'>";
   {
-    static const char *opt[] = {"aus", "immer", "automatisch"};
+    static const char *opt[] = {"aus", "nur Feste (Ostern, Halloween, Advent, Weihnachten …)", "Jahreszeiten und Feste"};
     h += "<label>Spezial-Design</label><select name='sdes'>";
     for (int i : {2, 1, 0}) h += String("<option value='") + i + "'" + (cfg.season == i ? " selected" : "") + ">" + opt[i] + "</option>";
     h += "</select>";
@@ -396,14 +397,19 @@ void webBegin(bool setupMode) {
             "Das Panel lädt das TFT von GitHub und überträgt es ans Display (1–3 Minuten, das Display ist so lange dunkel). "
             "Fortschritt auf der Startseite.", 3);
   });
+  // test helper: /saison?m=0|1|2 sets the option, /saison?motiv=herbst shows a motif regardless of the
+  // date until /saison?motiv= or a restart (keys: see season_data.h, "advent" = four candles)
   server.on("/saison", HTTP_GET, [] {
     if (!authorized()) return;
     if (server.hasArg("m")) {
       int m = server.arg("m").toInt();
       if (m >= 0 && m <= 2) { cfg.season = m; configSave(); }
     }
-    static const char *names[] = {"aus", "an", "automatisch"};
-    server.send(200, "text/plain; charset=utf-8", String("saison: ") + names[cfg.season % 3]);
+    String err;
+    if (server.hasArg("motiv") && !decoPreview(server.arg("motiv"))) err = "unbekanntes Motiv\n";
+    static const char *names[] = {"aus", "nur Feste", "Jahreszeiten und Feste"};
+    server.send(200, "text/plain; charset=utf-8",
+                err + "Einstellung: " + names[cfg.season % 3] + "\nMotiv: " + decoName() + " (Wechsel innerhalb von 2 s)");
   });
   server.on("/reboot", HTTP_POST, [] {
     if (!authorized()) return;

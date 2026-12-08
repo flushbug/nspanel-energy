@@ -26,6 +26,12 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und Updates vo
   ohne Ladestand ein Energielimit in kWh (Standard 5/10/20/30/40 kWh/voll). Stufen auf der
   Webseite einstellbar, evcc setzt das Limit beim Abstecken zurück. Tasten auf der Webseite
   tauschbar. Die Relais bleiben aus, keine Touch-Bedienung.
+- **Spezial-Design:** Saisonale Deko das ganze Jahr: Winter, Frühling, Sommer, Herbst und die Feste
+  Valentinstag, Fasching, Ostern, Erntedank, Halloween, St. Martin, Advent (Kerzen nach
+  Adventssonntag), Weihnachten und Silvester. Bewegliche Feiertage berechnet das Panel selbst. Die Deko
+  liegt nur auf freien schwarzen Flächen, überdeckt keine Werte und braucht kein neues TFT, nur die
+  Uhrzeit aus dem Internet (NTP). Webseite → *Anzeige* → „Spezial-Design“: Jahreszeiten und Feste
+  (Standard), nur Feste oder aus. Vorschaubilder: `python tools/season_gen.py` → `out/saison/fw-*.gif`.
 - Der Inhalt nutzt nur die linken 440 px: Der Rahmen des NSPanel EU verdeckt rechts etwa 30–40 px.
 
 ## Einrichtung
