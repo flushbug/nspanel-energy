@@ -91,6 +91,13 @@ body:
         - [ ] [T060-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.0.md#t060-04) Einstellung „nur Feste“ und „aus“ (P2)
         - [ ] [T060-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.0.md#t060-05) Kerzenwechsel am Adventssonntag (P3)
 
+        ### Release-Tests v0.6.1 (Fehlerbehebung #15: Texte mit Spezial-Design)
+        - [ ] [T061-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.1.md#t061-01) Deko einschalten: alle Texte sauber (P1)
+        - [ ] [T061-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.1.md#t061-02) Neustart mit Deko: alle Texte sauber (P1)
+        - [ ] [T061-03](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.1.md#t061-03) Tasten während des Deko-Aufbaus (P1)
+        - [ ] [T061-04](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.1.md#t061-04) Motivwechsel groß ↔ klein (P2)
+        - [ ] [T061-05](https://github.com/flushbug/nspanel-energy/blob/main/tests/release-0.6.1.md#t061-05) Dauer des Deko-Aufbaus (P3)
+
         ### Regression
         - [ ] [RT-01](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-01) Start nach Stromunterbrechung (P1)
         - [ ] [RT-02](https://github.com/flushbug/nspanel-energy/blob/main/tests/regression.md#rt-02) PV-Leistung (P1)

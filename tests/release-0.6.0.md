@@ -21,7 +21,7 @@ alle Jahreszeiten und Feste:
 
 Feste gehen vor der Jahreszeit. Die Deko liegt nur auf freien schwarzen Flächen und wird nur mit
 Display-Grundbefehlen gezeichnet: das **TFT bleibt unverändert**. Nach jedem vollständigen Neuaufbau
-des Displays wird sie in kleinen Portionen nachgezeichnet (etwa 1–3 Sekunden), danach wechselt pro
+des Displays wird sie in kleinen Portionen nachgezeichnet (etwa 1–3 Sekunden, ab 0.6.1 bis etwa 6 Sekunden), danach wechselt pro
 Sekunde ein kleiner Teil (Lichter, Flammen, Sterne).
 
 Webseite → *Anzeige* → „Spezial-Design“: **Jahreszeiten und Feste** (Standard), **nur Feste** oder

@@ -14,6 +14,7 @@ static std::map<int, String> drawn;   // last state per area -> only changes are
 static bool fullRedraw = true;
 static bool pageReset = true;         // reload the page once after boot (clears a setup screen)
 static void decoRestart();
+static uint32_t acksRx = 0;          // replies to "get dp" (flow control of the decoration)
 static bool setupShown = false;      // setup screen: no decoration
 static String rx;                      // incoming event bytes
 static uint32_t events = 0, reloads = 0;
@@ -75,6 +76,7 @@ bool displayLoop() {
     if (n >= 3 && (uint8_t) rx[n - 1] == 0xFF && (uint8_t) rx[n - 2] == 0xFF && (uint8_t) rx[n - 3] == 0xFF) {
       uint8_t code = rx[0];
       events++;
+      if (code == 0x71) acksRx++;     // numeric reply: the display has executed everything sent before
       if (code == 0x66 || code == 0x88) {
         reloads++;
         fullRedraw = true;
@@ -282,8 +284,12 @@ void displayRender(const EvccState &s, const UiState &ui) {
 // in tools/seasons.py). Drawn with "fill" only, so the TFT stays unchanged, and only in black
 // areas outside every text box and column of layout.h: text redraws crop their box from
 // picture 0, which would erase anything drawn inside it.
-// The phase-0 picture is sent after every full redraw, a few commands per loop() so nothing
-// waits for the UART; then one small animation step per second.
+// The phase-0 picture is sent after every full redraw, then one small animation step per second.
+// Flow control (#15): the display has a small input buffer and no handshake, and with bkcmd=0 it
+// does not answer drawing commands. A full stream of "fill" commands overran it while it was still
+// busy with "page 0" or the text crops of a full redraw; lost bytes garbled the texts. So the
+// decoration is sent in small blocks, each followed by "get dp": the next block (and the first
+// one after a redraw) waits until the display has answered, i.e. executed everything before it.
 #include "season_data.h"
 
 static uint8_t decoCur = DECO_NONE;       // motif on screen (or being drawn)
@@ -292,9 +298,20 @@ static uint16_t decoPos = 0, decoEnd = 0; // rectangles still to send
 static bool decoStatic = false;           // phase-0 picture complete
 static uint8_t decoPhase = 0;
 static uint32_t decoAt = 0, decoCheckAt = 0;
+static uint32_t decoSyncs = 0, decoSyncAt = 0;   // "get dp" sent, time of the last one
+static bool decoNeedSync = false;          // wait for the display before the next block
+static const int DECO_BLOCK = 12;          // fill commands per block (about 300 bytes)
+static const uint32_t DECO_ACK_MS = 1000;  // give up waiting for a reply after this
+
+static void decoSync() {
+  send("get dp");
+  decoSyncs++;
+  decoSyncAt = millis();
+}
 
 static void decoRestart() {
   decoStatic = false;
+  decoNeedSync = true;                     // texts of the redraw first
   decoPhase = 0;
   if (decoCur == DECO_NONE) { decoPos = decoEnd = 0; return; }
   decoPos = DECO_MOTIFS[decoCur].st;
@@ -359,8 +376,8 @@ bool decoPreview(const String &key) {
   return false;
 }
 
-void displayDecoTick() {
-  if (tftActive || pageReset || setupShown) return;
+bool displayDecoTick() {
+  if (tftActive || pageReset || setupShown) return false;
   uint32_t now = millis();
   if (now - decoCheckAt >= 2000 || decoCheckAt == 0) {
     decoCheckAt = now | 1;
@@ -372,21 +389,42 @@ void displayDecoTick() {
       decoRestart();
     }
   }
-  if (decoCur == DECO_NONE) return;
+  if (decoCur == DECO_NONE) return false;
+  // previous block (or the redraw) not yet executed by the display
+  if ((int32_t) (decoSyncs - acksRx) > 0) {
+    if (now - decoSyncAt < DECO_ACK_MS) return false;
+    acksRx = decoSyncs;                    // no reply: carry on, as slowly as one block per second
+  }
+  if (decoNeedSync) {
+    decoNeedSync = false;
+    decoSync();
+    return false;
+  }
+  bool refresh = false;
   if (decoPos >= decoEnd) {
-    if (!decoStatic) { decoStatic = true; decoAt = now; }
-    if (now - decoAt < 1000) return;
+    if (!decoStatic) {
+      decoStatic = true;
+      decoAt = now;
+      // safety net: send every text once more, in case a byte got lost before the picture was done
+      drawn.clear();
+      refresh = true;
+    }
+    if (now - decoAt < 1000) return refresh;
     decoAt = now;
     const DecoMotif &m = DECO_MOTIFS[decoCur];
     decoPos = m.step[decoPhase];
     decoEnd = decoPos + m.nstep[decoPhase];
     decoPhase = (decoPhase + 1) % 3;
   }
-  // a few commands per call, only while the TX buffer has room: loop() never waits for the UART
-  for (int n = 0; n < 24 && decoPos < decoEnd && nx.availableForWrite() > 40; n++, decoPos++) {
-    const DecoRect &r = DECO_RECTS[decoPos];
-    sendf("fill %u,%u,%u,%u,%u", r.x, r.y, r.w, r.h, r.c);
+  // one block, only with room in the TX buffer: loop() never waits for the UART
+  if (decoPos < decoEnd && nx.availableForWrite() > 400) {
+    for (int n = 0; n < DECO_BLOCK && decoPos < decoEnd; n++, decoPos++) {
+      const DecoRect &r = DECO_RECTS[decoPos];
+      sendf("fill %u,%u,%u,%u,%u", r.x, r.y, r.w, r.h, r.c);
+    }
+    decoSync();
   }
+  return refresh;
 }
 
 bool clockValid() { return time(nullptr) > 1700000000; }

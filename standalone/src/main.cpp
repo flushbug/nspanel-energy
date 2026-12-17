@@ -237,6 +237,6 @@ void loop() {
     displayRender(s, ui);
     dirty = false;
   }
-  displayDecoTick();
+  if (displayDecoTick()) dirty = true;
   delay(5);
 }

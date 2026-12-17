@@ -106,7 +106,7 @@ void displayRender(const EvccState &s, const UiState &ui);
 void displayInvalidate();           // next render draws everything
 void backlightSet(uint8_t percent); // 0 = off
 String displayInfo();               // for the status page
-void displayDecoTick();             // seasonal decoration, call from loop()
+bool displayDecoTick();             // seasonal decoration, call from loop(); true = redraw the values
 String decoName();                  // motif on screen, "-" = none
 bool decoPreview(const String &key); // show this motif regardless of date (RAM only); "" = back to normal
 bool clockValid();                  // local time synced via NTP
