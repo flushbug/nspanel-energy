@@ -2,7 +2,7 @@
 
     python tools/sim/run.py            (needs the MSVC build tools or g++)
 
-Checks: no buffer overrun, old TFT gets no scene commands, final screens -> out/sim/*.png.
+Checks: number formats, no buffer overrun, old TFT gets no scene commands, final screens -> out/sim/*.png.
 """
 import re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -17,7 +17,7 @@ VC = r"C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxilia
 
 
 def build(src, exe):
-    args = [str(HERE / "sim.cpp"), str(src / "nextion.cpp")]
+    args = [str(HERE / "sim.cpp"), str(src / "nextion.cpp"), str(src / "format.cpp")]
     if shutil.which("g++"):
         subprocess.run(["g++", "-std=c++17", "-I", str(HERE / "stub"), "-I", str(src), "-o", str(exe), *args], check=True)
         return
@@ -81,9 +81,13 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     exe = OUT / "sim.exe"
     build(SRC, exe)
+    num = sim(exe, "num")[1].split()
+    want = ("0,0 0,0 0,4 4,2 11,0 19,9 19,9 20 20 20 22 100 150 - 0 0 0,4 4 11 20 20 20 20 20 22 100 150 - "
+            "0,0 3,2 19,9 20 44 104").split()
+    if num != want: raise SystemExit(f"number formats: {num}")
     motifs = re.findall(r"^  \{.*// (\w+)$", (SRC / "scenes.h").read_text(encoding="utf-8"), re.M)
     jobs = [("new", m, st, 1) for m in motifs for st in ("full" if m in ("winter", "ostern") else "kwh" if m in ("sommer", "herbst") else "idle" if m in ("fruehling", "martin") else "charge",)]
-    jobs += [("new", "winter", st, sl) for st in ("charge", "idle", "kwh", "full", "change", "off") for sl in (1, 4)]
+    jobs += [("new", "winter", st, sl) for st in ("charge", "idle", "kwh", "full", "big", "change", "off") for sl in (1, 4)]
     jobs += [("mute", "advent2", "charge", 1), ("old", "winter", "charge", 1), ("old", "advent4", "kwh", 1), ("old", "-", "off", 1)]
     bad = 0
     with ThreadPoolExecutor(4) as ex:

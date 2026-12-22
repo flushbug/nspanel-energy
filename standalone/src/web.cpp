@@ -141,7 +141,7 @@ static void handleRoot() {
     h += "</select>";
   }
   h += "<div class='row' style='margin-top:10px'><input type='checkbox' name='hbatt' value='1' id='hb'" + checked(cfg.showHomeBatt) + "><label for='hb'>Hausakku anzeigen</label>";
-  h += "<input type='checkbox' name='pdec' value='1' id='pd'" + checked(cfg.powerDecimal) + "><label for='pd'>Leistung mit Nachkommastelle (4,2 kW; aus: 4 kW, unter 1 kW 0,4 kW)</label>";
+  h += "<input type='checkbox' name='pdec' value='1' id='pd'" + checked(cfg.powerDecimal) + "><label for='pd'>Leistung mit Nachkommastelle (4,2 kW, ab 20 kW ohne; aus: 4 kW, unter 1 kW 0,4 kW)</label>";
   h += "<input type='checkbox' name='swapbtn' value='1' id='sb'" + checked(cfg.swapButtons) + "><label for='sb'>Tasten tauschen (links = Ladelimit, rechts = Modus)</label>";
   h += "<input type='checkbox' name='autoinst' value='1' id='au'" + checked(cfg.autoUpdate) + "><label for='au'>Neue Firmware von GitHub automatisch installieren (sonst nur per Knopf unter <i>Updates</i>)</label></div>";
   h += "<label>Ladelimit-Stufen in % (Fahrzeug mit Ladestand), durch Komma getrennt</label><input type='text' name='lsoc' value='" + esc(cfg.limitSocSteps) + "' placeholder='50,60,70,80,90,100'>";

@@ -81,9 +81,10 @@ inline String wholeNum(float v) { return String((long) lroundf(v)); }
 // kW for people: whole numbers, one decimal below 1 ("4", "0,4", "0").
 String compactNum(float v);
 // charged energy in kWh: one decimal, rounded down so the limit only shows once it is really
-// reached ("3,2", "0,0"); whole kWh from 100 kWh on ("104"); "-" for NAN
+// reached ("3,2", "0,0"); whole kWh from 20 kWh on ("44"); "-" for NAN
 String kwhNum(float kwh);
-// power in kW for display and web, following cfg.powerDecimal ("4,2" or "4"; "-" for NAN)
+// power in kW for display and web, following cfg.powerDecimal ("4,2" or "4"; "-" for NAN);
+// whole kW from 20 kW on ("22"), because "20,0 kW" is wider than its box
 String kwNum(float watts);
 void evccSetLimit(LimitKind kind, float value);  // queues a limit change
 uint32_t evccVersion();             // increments on every new state

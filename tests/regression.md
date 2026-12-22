@@ -42,7 +42,7 @@ Webseite des Panels: `http://nspanel-garage.local` (oder IP-Adresse aus dem Rout
 
 1. PV-Leistung oben auf dem Panel mit der Anzeige in evcc vergleichen, zweimal im Abstand von einigen Minuten.
 
-**Erwartet:** Wert in kW mit einer Nachkommastelle (Standard), gelb; entspricht evcc (Abweichung nur
+**Erwartet:** Wert in kW mit einer Nachkommastelle (Standard; ab 20 kW ohne), gelb; entspricht evcc (Abweichung nur
 durch die Abfrage alle ~2 s). Nachts bzw. ohne Erzeugung 0,0 kW. Mit abgeschalteter Nachkommastelle
 ganze kW, unter 1 kW mit einer Nachkommastelle, ohne Erzeugung 0 kW.
 

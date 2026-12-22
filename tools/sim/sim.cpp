@@ -6,10 +6,17 @@
 uint32_t simNow = 1000;
 HardwareSerial Serial, Serial2;
 Config cfg;
-String kwhNum(float k) { char b[16]; long t = (long) floorf(k * 10 + .001f); snprintf(b, 16, "%ld,%ld", t / 10, t % 10); return b; }
-String kwNum(float w) { char b[16]; snprintf(b, 16, "%.1f", w / 1000); for (char *p = b; *p; p++) if (*p == '.') *p = ','; return b; }
 
 int main(int argc, char **argv) {
+  if (argc == 2) {                     // number formats: "watts:text", "Wh:text"
+    for (int dec : {1, 0})
+      for (float w : {0.f, 40.f, 400.f, 4200.f, 11000.f, 19900.f, 19949.f, 19960.f, 20000.f, 20400.f, 22000.f, 99960.f, 150000.f, NAN}) {
+        cfg.powerDecimal = dec;
+        printf("%s ", kwNum(w).c_str());
+      }
+    for (float k : {0.f, 3.2f, 19.99f, 20.f, 44.4f, 104.5f}) printf("%s ", kwhNum(k).c_str());
+    return 0;
+  }
   std::string tft = argv[1], motif = argv[2], state = argv[3];
   double slow = atof(argv[4]), busy = 0, credit = 0;
   std::string in;                      // input buffer of the display
@@ -20,6 +27,7 @@ int main(int argc, char **argv) {
   if (state == "idle") { s.charging = false; s.chargeW = 0; s.phases = 0; s.battSoc = NAN; s.carSoc = NAN; s.vehicle = ""; ui.limitKind = LIMIT_NONE; ui.limit = NAN; }
   if (state == "kwh") { s.phases = 1; s.carSoc = NAN; s.chargedWh = 3400; ui.limitKind = LIMIT_KWH; ui.limit = 10; s.vehicle = "Mein Elektroauto"; s.battSoc = 15; ui.mode = 2; }
   if (state == "full") { s.carSoc = NAN; s.chargedWh = 44400; ui.limitKind = LIMIT_KWH; ui.limit = 0; ui.mode = 0; cfg.swapButtons = true; }
+  if (state == "big") { s.pvW = 20400; s.chargeW = 22000; }
   if (state == "off") cfg.season = SEASON_OFF;
   displayBegin();
   if (motif != "-") decoPreview(motif.c_str());

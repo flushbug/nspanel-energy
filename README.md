@@ -7,14 +7,14 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und Updates vo
 ![Vorschau: lädt mit Ladestand (Smart) und mit kWh-Limit ohne Ladestand (Sofort)](out/preview_states.png)
 
 - Oben PV-Leistung (gelb), darunter Ladeleistung (grün, grau wenn nicht geladen wird), mit einer
-  Nachkommastelle (4,2 kW). Abschaltbar auf der Webseite: dann ganze kW, unter 1 kW mit einer
+  Nachkommastelle (4,2 kW), ab 20 kW ohne (22 kW). Abschaltbar auf der Webseite: dann ganze kW, unter 1 kW mit einer
   Nachkommastelle (0,4 kW)
 - Ladebalken: Ladeleistung im Verhältnis zum einstellbaren Vollausschlag (Standard 22 kW)
 - Links Hausakku, rechts Auto-Akku mit Prozentwert; Farbe < 20 % rot, < 50 % gelb, sonst grün
 - Auto-Spalte nur, solange evcc einen Ladestand meldet (nicht bei Fahrzeugen ohne Anbindung,
   evcc-Merkmal `Offline`, die immer 0 % melden). Ist bei so einem Fahrzeug ein Ladelimit in kWh
   gesetzt, zeigt die Spalte stattdessen den Fortschritt: grüner Balken = geladene Energie ÷ Limit,
-  darunter die geladene Energie (eine Nachkommastelle, abgerundet, z. B. „3,2 kWh“). Bei Ladelimit
+  darunter die geladene Energie (eine Nachkommastelle, ab 20 kWh ohne, abgerundet, z. B. „3,2 kWh“). Bei Ladelimit
   „voll“ steht dort nur die geladene Energie, ohne Akku und Balken. Der Name des angesteckten Autos
   (evcc `vehicleTitle`) steht unter den Phasen-Blitzen
 - Hausakku abschaltbar oder automatisch ausgeblendet, wenn evcc keinen meldet
