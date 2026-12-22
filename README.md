@@ -28,10 +28,10 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und Updates vo
   tauschbar. Die Relais bleiben aus, keine Touch-Bedienung.
 - **Spezial-Design:** Saisonale Deko das ganze Jahr: Winter, Frühling, Sommer, Herbst und die Feste
   Valentinstag, Fasching, Ostern, Erntedank, Halloween, St. Martin, Advent (Kerzen nach
-  Adventssonntag), Weihnachten und Silvester. Bewegliche Feiertage berechnet das Panel selbst. Die Deko
-  liegt nur auf freien schwarzen Flächen, überdeckt keine Werte und braucht kein neues TFT, nur die
-  Uhrzeit aus dem Internet (NTP). Webseite → *Anzeige* → „Spezial-Design“: Jahreszeiten und Feste
-  (Standard), nur Feste oder aus. Vorschaubilder: `python tools/season_gen.py` → `out/saison/fw-*.gif`.
+  Adventssonntag), Weihnachten und Silvester. Bewegliche Feiertage berechnet das Panel selbst. Mit dem
+  TFT ab v0.7.0 ist jedes Motiv eine bildschirmfüllende Szene hinter den Werten, mit einem älteren TFT
+  einfache Deko auf den freien schwarzen Flächen. Nötig ist nur die Uhrzeit aus dem Internet (NTP). Webseite → *Anzeige* → „Spezial-Design“: Jahreszeiten und Feste
+  (Standard), nur Feste oder aus. Vorschaubilder: `python tools/scenes.py` → `out/saison/`.
 - Der Inhalt nutzt nur die linken 440 px: Der Rahmen des NSPanel EU verdeckt rechts etwa 30–40 px.
 
 ## Einrichtung
@@ -48,7 +48,7 @@ Eigene Weboberfläche zur Einrichtung, TFT-Upload aus dem Browser und Updates vo
    WLAN, evcc-Adresse und Ladepunkt eintragen, speichern.
 3. **TFT:** auf der Webseite `http://nspanel-garage.local` unter *Display-TFT hochladen* die Datei
    `nspanel-garage.tft` wählen (aus den [Releases](https://github.com/flushbug/nspanel-energy/releases)
-   oder [tft/](tft/); dauert 1–3 Minuten, das Display startet danach neu).
+   oder [tft/](tft/); dauert bis zu 15 Minuten, das Display startet danach neu).
    Selbst bauen: [HMI-SETUP.md](HMI-SETUP.md).
 
 Die **Weboberfläche** zeigt den Status und hat Einstellungen für WLAN, evcc (Adresse, Ladepunkt,
@@ -72,13 +72,13 @@ Einstellungen bleiben erhalten.
 - **Display-TFT:** Die Webseite zeigt unter *Updates*, ob das TFT im neuesten Release vom TFT auf
   dem Display abweicht (Vergleich der SHA-256-Prüfsumme, die das Panel bei jedem TFT-Upload mitrechnet).
   Installiert wird es nur auf Knopfdruck mit *TFT von GitHub installieren* – das Display ist dabei
-  1–3 Minuten dunkel. Bei einem vorher eingespielten TFT steht dort einmalig „Stand unbekannt“.
+  bis zu 15 Minuten dunkel. Bei einem vorher eingespielten TFT steht dort einmalig „Stand unbekannt“.
 - Die Verbindung zu GitHub wird per TLS gegen eingebettete Root-Zertifikate geprüft
   (`standalone/src/github_ca.h`, erzeugt von `tools/gen_github_ca.py`).
 
 ## Aufbau
 
-Das Nextion-TFT enthält **nur** zwei Hintergrundbilder und die Schriften – keine Komponenten.
+Das Nextion-TFT enthält **nur** Hintergrundbilder (Grundbild und Szenen des Spezial-Designs) und die Schriften – keine Komponenten.
 Die Firmware zeichnet alle Werte zur Laufzeit: `xstr` für Texte, `fill` für Balken und Akkus,
 `picq` für Wallbox-Symbol und Phasen-Blitze (Ausschnitt aus Bild 0 = aus oder Bild 1 = an).
 Positionen und Farben kommen aus einer Quelle:
@@ -88,6 +88,8 @@ tools/render.py ──► out/bg.png, out/bg_active.png   → ins TFT (Nextion E
                 ├─► out/preview*.png                 → Vorschau mit Beispielwerten
                 ├─► standalone/src/layout.h          → Koordinaten und Farben für die Firmware
                 └─► HMI-SETUP.md                     → Anleitung Nextion Editor
+tools/scenes.py ──► out/tft/*.png                    → alle Bilder fürs TFT, mit den Szenen
+                └─► standalone/src/scenes.h          → Bildnummern für die Firmware
 ```
 
 `render.py` bricht ab, wenn sich Felder überlappen, ein Font höher als sein Feld ist oder ein
@@ -97,6 +99,7 @@ Beispielwert nicht hineinpasst. `render_preview()` entspricht der Zeichenlogik i
 | Änderung | Nötig |
 |---|---|
 | Position, Farbe, Text, Logik | `render.py` / Firmware ändern, `python tools/render.py`, Firmware bauen |
+| Szene des Spezial-Designs | `python tools/scenes.py`, Bilder im Nextion Editor ersetzen, TFT neu erzeugen und hochladen |
 | Hintergrundbild oder Schrift | zusätzlich im Nextion Editor ersetzen, TFT neu erzeugen und hochladen |
 
 ## Bauen
@@ -109,7 +112,10 @@ pio run -e nspanel
 Nach jedem Build liegen in `standalone/bin/` das komplette Image (`-full.bin`, Adresse 0x0) und
 das Update-Image (`-ota.bin`). Update aus der Entwicklung: Webseite oder `pio run -e nspanel-ota -t upload`.
 
-`tools/render.py` braucht Python 3 mit Pillow (`pip install pillow`); die Schriften liegen in `fonts/`.
+`tools/render.py` braucht Python 3 mit Pillow, `tools/scenes.py` zusätzlich NumPy (`pip install pillow numpy`); die Schriften liegen in `fonts/`.
+
+`python tools/sim/run.py` lässt den Zeichencode der Firmware am PC gegen ein simuliertes Display laufen
+(braucht g++ oder die MSVC Build Tools), Bilder in `out/sim/`.
 
 **Release veröffentlichen:** `FW_VERSION` in `standalone/platformio.ini` erhöhen, committen, Tag
 setzen (`git tag v0.2.1 && git push --tags`). Die GitHub Action baut die Firmware und hängt

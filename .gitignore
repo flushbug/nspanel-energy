@@ -12,3 +12,7 @@ secrets.yaml
 # ESPHome variant (local only, not published)
 esphome/
 tools/nspanel-garage.in.yaml
+
+# previews and simulator output
+out/sim/
+out/saison/

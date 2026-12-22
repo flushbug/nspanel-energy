@@ -198,7 +198,7 @@ static void handleRoot() {
     h += "<p><form method='post' action='/upd/check' style='display:inline'><button class='sec'>Jetzt prüfen</button></form> ";
     if (u.available) h += "<form method='post' action='/upd/install' style='display:inline'><button>" + esc(u.latest) + " installieren</button></form> ";
     if (tftOffer && !u.available)
-      h += "<form method='post' action='/upd/tft' style='display:inline' onsubmit=\"return confirm('Das Display bleibt während der Übertragung 1–3 Minuten dunkel. Fortfahren?')\"><button>TFT von GitHub installieren</button></form>";
+      h += "<form method='post' action='/upd/tft' style='display:inline' onsubmit=\"return confirm('Das Display bleibt während der Übertragung bis zu 15 Minuten dunkel. Fortfahren?')\"><button>TFT von GitHub installieren</button></form>";
     h += "</p>";
     if (tftOffer && u.available) h += "<p><small>Neues Display-TFT verfügbar: erst die Firmware aktualisieren, danach hier das TFT installieren.</small></p>";
     h += "<small>Quelle: github.com/" GITHUB_REPO_STR "/releases. Das Panel prüft alle 12 Stunden, installiert aber nur per Knopf – außer die automatische Installation ist oben unter <i>Anzeige</i> eingeschaltet. "
@@ -209,7 +209,7 @@ static void handleRoot() {
   h += R"HTML(<section><h2>Display-TFT hochladen</h2>
 <input type='file' id='tft' accept='.tft'><p><button type='button' onclick='upTft()'>TFT hochladen</button></p>
 <progress id='tp' value='0' max='1' hidden></progress><p id='tm'></p>
-<small>nspanel-garage.tft aus dem Nextion Editor (siehe HMI-SETUP.md). Dauert bei 115200 Baud etwa 1–3 Minuten;
+<small>nspanel-garage.tft aus dem Nextion Editor (siehe HMI-SETUP.md). Dauert mit den Szenen des Spezial-Designs bis zu 15 Minuten;
 das Display startet danach neu.</small></section>
 <script>
 function upTft(){var f=document.getElementById('tft').files[0];if(!f)return;
@@ -394,7 +394,7 @@ void webBegin(bool setupMode) {
     }
     updaterInstallTftNow();
     message("Display-TFT wird installiert",
-            "Das Panel lädt das TFT von GitHub und überträgt es ans Display (1–3 Minuten, das Display ist so lange dunkel). "
+            "Das Panel lädt das TFT von GitHub und überträgt es ans Display (bis zu 15 Minuten, das Display ist so lange dunkel). "
             "Fortschritt auf der Startseite.", 3);
   });
   // test helper: /saison?m=0|1|2 sets the option, /saison?motiv=herbst shows a motif regardless of the
@@ -409,7 +409,7 @@ void webBegin(bool setupMode) {
     if (server.hasArg("motiv") && !decoPreview(server.arg("motiv"))) err = "unbekanntes Motiv\n";
     static const char *names[] = {"aus", "nur Feste", "Jahreszeiten und Feste"};
     server.send(200, "text/plain; charset=utf-8",
-                err + "Einstellung: " + names[cfg.season % 3] + "\nMotiv: " + decoName() + " (Wechsel innerhalb von 2 s)");
+                err + "Einstellung: " + names[cfg.season % 3] + "\nTFT mit Szenen: " + (displayScenes() ? "ja" : "nein") + "\nMotiv: " + decoName() + " (Wechsel innerhalb von 2 s)");
   });
   server.on("/reboot", HTTP_POST, [] {
     if (!authorized()) return;

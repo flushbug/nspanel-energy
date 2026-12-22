@@ -381,10 +381,15 @@ mit `xstr`, `fill` und `picq` an die Positionen aus `tools/render.py`.
 
 ## 2. Bilder (Picture-Liste, Reihenfolge = ID)
 
+Alle Dateien aus `out/tft/` in der Reihenfolge ihrer Nummer hinzufügen. Die Nummer im Dateinamen
+muss mit der ID in der Picture-Liste übereinstimmen. Erzeugt werden sie mit `python tools/scenes.py`.
+
 | ID | Datei | Zweck |
 |---|---|---|
-| 0 | `out/bg.png` | Seitenhintergrund (Wallbox-Symbol grau, Phasen-Blitze leer) |
-| 1 | `out/bg_active.png` | Quelle für Wallbox-Symbol grün und gefüllte Blitze |
+| 0 | `00-grund.png` (= `out/bg.png`) | Seitenhintergrund (Wallbox-Symbol grau, Phasen-Blitze leer) |
+| 1 | `01-grund-aktiv.png` (= `out/bg_active.png`) | Quelle für Wallbox-Symbol grün und gefüllte Blitze |
+| 2–17 | `02-winter.png` … `17-silvester.png` | Szenen des Spezial-Designs |
+| 18–30 | `18-winter-aktiv.png` … `30-silvester-aktiv.png` | dazu je Szene: aktive Symbole, leere Seitenspalten |
 
 ## 3. Fonts (Tools > Font Generator, Code page **ISO-8859-1**, Reihenfolge = ID)
 
@@ -404,6 +409,9 @@ Lizenz SIL Open Font License 1.1 (`fonts/OFL.txt`).
 Die Zeile `baud=9600` in **`baud=115200`** ändern. Die Firmware spricht das Display mit 115200 Baud an;
 passt die Zeile nicht, bleibt es beim Hintergrundbild ohne Werte
 und das Display zeigt nur den Hintergrund.
+
+Darunter eine eigene Zeile **`int scenes=116`** ergänzen. Daran erkennt die Firmware ab v0.7.0, dass
+die Szenen im TFT sind. Fehlt die Zeile, zeigt sie das einfachere Spezial-Design aus v0.6.
 
 ## 5. Seite
 
