@@ -410,7 +410,8 @@ Die Zeile `baud=9600` in **`baud=115200`** ändern. Die Firmware spricht das Dis
 passt die Zeile nicht, bleibt es beim Hintergrundbild ohne Werte
 und das Display zeigt nur den Hintergrund.
 
-Darunter eine eigene Zeile **`int scenes=116`** ergänzen. Daran erkennt die Firmware ab v0.7.0, dass
+Ganz oben, direkt unter `int sys0=0,sys1=0,sys2=0`, eine eigene Zeile **`int scenes=116`** ergänzen
+(Variablen müssen vor allen Befehlen wie `baud=` stehen, sonst bricht der Compiler ab). Daran erkennt die Firmware ab v0.7.0, dass
 die Szenen im TFT sind. Fehlt die Zeile, zeigt sie das einfachere Spezial-Design aus v0.6.
 
 ## 5. Seite
