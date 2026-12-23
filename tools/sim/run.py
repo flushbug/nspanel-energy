@@ -87,6 +87,7 @@ def main():
     if num != want: raise SystemExit(f"number formats: {num}")
     motifs = re.findall(r"^  \{.*// (\w+)$", (SRC / "scenes.h").read_text(encoding="utf-8"), re.M)
     jobs = [("new", m, st, 1) for m in motifs for st in ("full" if m in ("winter", "ostern") else "kwh" if m in ("sommer", "herbst") else "idle" if m in ("fruehling", "martin") else "charge",)]
+    jobs += [("new", m, "kwh", 1) for m in motifs if m not in ("sommer", "herbst", "winter")]
     jobs += [("new", "winter", st, sl) for st in ("charge", "idle", "kwh", "full", "big", "change", "off") for sl in (1, 4)]
     jobs += [("mute", "advent2", "charge", 1), ("old", "winter", "charge", 1), ("old", "advent4", "kwh", 1), ("old", "-", "off", 1)]
     bad = 0

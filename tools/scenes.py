@@ -119,8 +119,7 @@ def calm(img):
     """Darken the areas behind the texts, only as far as each scene needs it."""
     # area, highest luminance (contrast 3:1 for the big green value, 4.5:1 for the small texts), edge, blur
     zones = [((170, 94, 365, 142), .066, 20, 0)] + \
-            [(z, .108, 12 if z == VEH else 7, 0 if z == VEH else 1.4) for z in ((14, 222, 62, 242), (368, 222, 418, 242), VEH,
-                                         (75, 256, 145, 276), (293, 256, 387, 276))]
+            [(z, .108, 12 if z == VEH else 7, 0 if z == VEH else 1.4) for z in SMALL]
     for box, limit, edge, blur in zones:
         m = Image.new("L", img.size)
         x0, y0, x1, y1 = box
@@ -134,10 +133,37 @@ def calm(img):
             soft = (img.filter(ImageFilter.GaussianBlur(blur)) if blur else img).point(lambda v: int(v * k))
             img = Image.composite(soft, img, m)
             blur = 0
+    for box in SMALL:
+        img = dim_spots(img, box)
+    return img
+
+
+def luminance(img):
+    v = np.asarray(img.convert("RGB"), dtype=float) / 255
+    return np.where(v <= .04, v / 12.92, ((v + .055) / 1.055) ** 2.4) @ np.array([.2126, .7152, .0722])
+
+
+def dim_spots(img, box, limit=.115):
+    """Dim single bright things (window, ear of corn, branch) that would sit right behind one digit."""
+    x0, y0, x1, y1 = box
+    m = Image.new("L", img.size)
+    ImageDraw.Draw(m).rounded_rectangle([x0 - 4, y0 - 4, x1 + 4, y1 + 4], 6, fill=255)
+    m = np.asarray(m.filter(ImageFilter.GaussianBlur(2)), dtype=float) / 255
+    for _ in range(4):
+        gain = np.minimum(1, (limit * 1.04 / np.maximum(luminance(img), 1e-4)) ** .42)
+        g = Image.fromarray((gain * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(.4))
+        k = 1 - m * (1 - np.asarray(g, dtype=float) / 255)
+        img = Image.fromarray((np.asarray(img.convert("RGB"), dtype=float) * k[..., None]).astype("uint8"))
     return img
 
 
 VEH = (112, 231, 328, 251)     # room for a long vehicle name
+KWH = (346, 222, 438, 242)     # car without SoC: "19,9 kWh" needs the whole box, "42 %" only its middle
+SMALL = ((10, 222, 66, 242), KWH, VEH, (75, 256, 145, 276), (293, 256, 387, 276))
+
+
+def behind_text(x, y):
+    return any(x0 - 4 < x < x1 + 2 and y0 - 5 < y < y1 + 2 for x0, y0, x1, y1 in SMALL)
 
 
 # ---------------------------------------------------------------- building blocks
@@ -196,7 +222,7 @@ def weihnachten():
         fir(sc, x, 217 + rg.uniform(-3, 5), rg.uniform(15, 27), C(0x142B47))
     f = sc.ridge(226, 6, C(0x7F9CC6), 8, C(0x2C4A78), .8, 34)   # dark towards the captions
     cottage(sc, 291, f(305) + 5, 34, C(0x5B3A26), C(0x3A2418), C(0xDDE8F8))
-    for x, h in ((84, 46), (106, 34), (152, 40), (272, 30), (346, 42)):
+    for x, h in ((84, 46), (106, 34), (152, 40), (272, 30), (337, 28)):
         fir(sc, x, f(x) + 6, h, C(0x1B4A3A), C(0xC4D6EE))
     # decorated tree in the gap between the cards
     sc.ell(225, 317, 26, 5, C(0x6F8CB8))
@@ -493,8 +519,10 @@ def town(sc, base, seed, wall, x0=-5, x1=445, h=(20, 38), lit=.6, roof=True, w=(
             for yy in range(int(top) + 4, int(base) - 4, 8):
                 for k in range(int(ww // 7)):
                     if rg.random() < lit:
-                        wx = x + 3 + k * 7
-                        d.rectangle(P((wx, yy), (wx + 3, yy + 4)), fill=rg.choice((C(0xFFC65C), C(0xFFB347), C(0xFFE09A))))
+                        wx, c1 = x + 3 + k * 7, rg.choice((C(0xFFC65C), C(0xFFB347), C(0xFFE09A)))
+                        if behind_text(wx, yy):
+                            continue
+                        d.rectangle(P((wx, yy), (wx + 3, yy + 4)), fill=c1)
                         lights.append((wx, yy))
             x += ww + rg.uniform(-1, 1)
     sc.paint(fn)
@@ -543,7 +571,7 @@ def winter():
         x = i * 10 + rg.uniform(-4, 4)
         fir(sc, x, 218 + rg.uniform(-3, 5), rg.uniform(12, 22), C(0x0F2C40))
     f = snow_ground(sc, 6, 18)
-    for x, h in ((88, 40), (110, 30), (156, 36), (282, 44), (304, 32), (350, 38)):
+    for x, h in ((88, 40), (110, 30), (156, 36), (282, 44), (304, 32), (335, 30)):
         fir(sc, x, f(x) + 6, h, C(0x1B4A48), C(0xC9DCEF))
     snowman(sc, 225, 317)
     flakes(sc, 150, 19)
@@ -904,24 +932,24 @@ def advent(lit):
     sc.ridge(196, 10, C(0x26305A), 91, C(0x344472), 1.2)
     f = snow_ground(sc, 4, 28)
     town(sc, 227, 5, C(0x4A3448), 78, 152, (12, 19), .75, snow=C(0xD3E0F4), foot=4)
-    town(sc, 227, 9, C(0x4A3448), 270, 322, (11, 18), .75, snow=C(0xD3E0F4), foot=4)
+    town(sc, 227, 9, C(0x4A3448), 270, 300, (11, 18), .75, snow=C(0xD3E0F4), foot=4)
 
     def church(d, P):
-        d.rectangle(P((336, 197), (350, 230)), fill=C(0x40334C))
-        d.rectangle(P((349, 212), (366, 230)), fill=C(0x392D45))
-        d.polygon(P((347, 212), (358, 203), (368, 212)), fill=C(0xCFDDF2))
-        d.polygon(P((333, 198), (343, 173), (353, 198)), fill=C(0xDDE8F8))
-        d.ellipse(P((340.6, 201), (345.4, 206)), fill=C(0xFFD88A))
-        for x in (341, 354, 360):
+        d.rectangle(P((312, 212), (329, 230)), fill=C(0x392D45))       # everything left of the car's text
+        d.polygon(P((310, 212), (320, 203), (331, 212)), fill=C(0xCFDDF2))
+        d.rectangle(P((328, 197), (342, 230)), fill=C(0x40334C))
+        d.polygon(P((325, 198), (335, 173), (345, 198)), fill=C(0xDDE8F8))
+        d.ellipse(P((332.6, 201), (337.4, 206)), fill=C(0xFFD88A))
+        for x in (315, 321, 333.3):
             d.rectangle(P((x, 217), (x + 3.4, 224)), fill=C(0xFFC65C))
-    sc.glow(343, 214, 50, C(0xFFA040), .35)
+    sc.glow(330, 214, 40, C(0xFFA040), .35)
     sc.glow(124, 222, 90, C(0xFFA040), .35)
     sc.paint(church)
     rg = random.Random(5)
 
     def roofs(d, P):       # snow line in front of the houses
-        pts = [(x, 227 + rg.uniform(-1.2, 1.2)) for x in range(70, 372, 6)]
-        d.polygon(P(*(pts + [(372, 234), (70, 234)])), fill=C(0x8AA6CE))
+        pts = [(x, 227 + rg.uniform(-1.2, 1.2)) for x in range(70, 345, 6)]
+        d.polygon(P(*(pts + [(350, 231), (344, 234), (70, 234)])), fill=C(0x8AA6CE))
     sc.paint(roofs, blur=.6)
     # wreath, candles
     sc.ell(225, 317, 26, 6, C(0x1C2C50), blur=2)

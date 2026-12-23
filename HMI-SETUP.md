@@ -23,6 +23,9 @@ muss mit der ID in der Picture-Liste übereinstimmen. Erzeugt werden sie mit `py
 | 2–17 | `02-winter.png` … `17-silvester.png` | Szenen des Spezial-Designs |
 | 18–30 | `18-winter-aktiv.png` … `30-silvester-aktiv.png` | dazu je Szene: aktive Symbole, leere Seitenspalten |
 
+Szenenbilder erneuern: Bilder 2 bis 30 aus der Liste löschen und die neuen Dateien 02 bis 30 in der
+Reihenfolge ihrer Nummer wieder hinzufügen. Die Bilder 0 und 1 bleiben stehen.
+
 ## 3. Fonts (Tools > Font Generator, Code page **ISO-8859-1**, Reihenfolge = ID)
 
 | ID | Font | Height | Font name |
