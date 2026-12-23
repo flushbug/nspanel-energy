@@ -137,7 +137,11 @@ void loop() {
     displayInvalidate();
     wake();
   }
-  if (displayLoop()) dirty = true;
+  if (displayLoop()) {   // the display restarted (e.g. after a TFT update) and is back at full brightness
+    backlightSet(displayOn ? cfg.brightness : 0);
+    if (displayOn) appliedBrightness = cfg.brightness;
+    dirty = true;
+  }
 
   // ---- setup mode: only show the instructions, retry the saved WiFi now and then
   if (ui.setupMode) {
